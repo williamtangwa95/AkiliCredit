@@ -1,0 +1,1 @@
+ <link rel="icon" href="images/medlife.jpg"; type="image/x-icon">

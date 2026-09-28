@@ -1,0 +1,36 @@
+		
+input:invalid {
+   color: red;
+  /*background-color: green;*/
+  /* turn to red as long as pattern do not match */
+  background-color: white;
+}
+
+textarea:invalid {
+   color: red;
+  /*background-color: green;*/
+  /* turn to red as long as pattern do not match */
+/*  background-color: white;*/
+}
+
+input:valid {
+  color: black;
+  /*background-color: green;*/
+  /* turn to red as long as pattern do not match */
+  border-color: green;
+  background-color: white;
+}
+
+textarea:valid {
+  color: black;
+  /*background-color: green;*/
+  /* turn to red as long as pattern do not match */
+  border-color: green;
+}
+
+input:invalid+b:after {
+  content: 'Invalid input';/* add text untill patterns matches */
+}
+input:invalid+b+[type="submit"] {
+  display: none; /* hide input submit untill pattern matches */
+}
