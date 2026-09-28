@@ -35,9 +35,29 @@ class CustomLoanController extends Controller
             $query->where('status', $status);
         }
 
-        $loans = $query->paginate(10)->withQueryString();
+        $isFiltered = $request->filled('search') || $request->filled('status');
 
-        return view('custom_loans.index', compact('loans'));
+        $totalAmount = (clone $query)->sum('total_payable_amount');
+        $paidAmount = (clone $query)->sum('total_paid_amount');
+        $remainingBalance = (clone $query)->sum('remaining_balance');
+
+        $overallTotalAmount = CustomLoan::sum('total_payable_amount');
+        $overallPaidAmount = CustomLoan::sum('total_paid_amount');
+        $overallRemainingBalance = CustomLoan::sum('remaining_balance');
+
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $loans = $query->paginate($perPage)->withQueryString();
+
+        return view('custom_loans.index', compact(
+            'loans',
+            'totalAmount',
+            'paidAmount',
+            'remainingBalance',
+            'overallTotalAmount',
+            'overallPaidAmount',
+            'overallRemainingBalance',
+            'isFiltered'
+        ));
     }
 
     public function create(Request $request)
@@ -51,12 +71,52 @@ class CustomLoanController extends Controller
 
     public function store(Request $request)
     {
+        // Strip commas from numeric inputs
+        foreach (['principal_amount', 'total_payable_amount', 'interest_amount'] as $field) {
+            if ($request->filled($field)) {
+                $request->merge([$field => str_replace(',', '', (string) $request->input($field))]);
+            }
+        }
+
+        // Normalize notification_target if sent in Title Case or with spaces
+        if ($target = $request->input('notification_target')) {
+            $normalized = match (strtolower(trim($target))) {
+                'both', 'wote' => 'both',
+                'lender only', 'lender_only', 'mkopeshaji tu' => 'lender_only',
+                'borrower only', 'borrower_only', 'mkopaji tu' => 'borrower_only',
+                default => strtolower(str_replace(' ', '_', trim($target))),
+            };
+            $request->merge(['notification_target' => $normalized]);
+        }
+
+        // Auto-calculate maturity_date if missing
+        if (!$request->filled('maturity_date') && $request->filled('start_date') && $request->filled('total_installments')) {
+            try {
+                $startDate = \Carbon\Carbon::parse($request->input('start_date'));
+                $frequency = $request->input('installment_frequency', 'Monthly');
+                $installments = max(1, (int) $request->input('total_installments', 1));
+
+                $maturityDate = match ($frequency) {
+                    'Daily' => $startDate->copy()->addDays($installments),
+                    'Weekly' => $startDate->copy()->addWeeks($installments),
+                    'Bi-Weekly' => $startDate->copy()->addWeeks($installments * 2),
+                    'Monthly' => $startDate->copy()->addMonths($installments),
+                    'Lump Sum' => $startDate->copy()->addMonths($installments),
+                    default => $startDate->copy()->addMonths($installments),
+                };
+
+                $request->merge(['maturity_date' => $maturityDate->format('Y-m-d')]);
+            } catch (\Exception $e) {
+                // Keep original input for validation
+            }
+        }
+
         $validated = $request->validate([
             'borrower_id' => 'required|exists:borrowers,id',
             'principal_amount' => 'required|numeric|min:1000',
             'total_payable_amount' => 'required|numeric|min:1000',
             'start_date' => 'required|date',
-            'maturity_date' => 'required|date|after:start_date',
+            'maturity_date' => 'required|date|after_or_equal:start_date',
             'installment_frequency' => 'required|in:Daily,Weekly,Bi-Weekly,Monthly,Lump Sum',
             'total_installments' => 'required|integer|min:1|max:120',
             'notification_target' => 'required|in:lender_only,borrower_only,both',

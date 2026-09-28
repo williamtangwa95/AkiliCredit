@@ -10,7 +10,9 @@ class BorrowerController extends Controller
     public function index(Request $request)
     {
         $query = Borrower::withCount(['loans as active_loans_count' => fn($q) => $q->where('status', 'Active')])
+            ->withCount('loans as total_loans_count')
             ->withSum('loans as total_borrowed', 'total_payable_amount')
+            ->withSum('loans as total_paid', 'total_paid_amount')
             ->withSum('loans as total_balance', 'remaining_balance');
 
         if ($search = $request->input('search')) {
@@ -22,9 +24,24 @@ class BorrowerController extends Controller
             });
         }
 
-        $borrowers = $query->orderBy('full_name')->paginate(12)->withQueryString();
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
 
-        return view('borrowers.index', compact('borrowers'));
+        $isFiltered = $request->filled('search') || $request->filled('status');
+
+        $totalBorrowersCount = (clone $query)->count();
+        $overallBorrowersCount = Borrower::count();
+
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $borrowers = $query->orderBy('full_name')->paginate($perPage)->withQueryString();
+
+        return view('borrowers.index', compact(
+            'borrowers',
+            'isFiltered',
+            'totalBorrowersCount',
+            'overallBorrowersCount'
+        ));
     }
 
     public function create()

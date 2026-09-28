@@ -43,9 +43,9 @@
                 <!-- Total Amount -->
                 <div class="space-y-1.5">
                     <label for="total_amount" class="block text-xs font-bold text-slate-700">Jumla ya Gharama (TZS) <span class="text-rose-500">*</span></label>
-                    <input type="number" step="0.01" name="total_amount" id="total_amount" value="{{ old('total_amount') }}" required
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-bold"
-                           placeholder="Mfano: 1500000">
+                    <input type="text" inputmode="numeric" name="total_amount" id="total_amount" value="{{ old('total_amount') }}" required
+                           class="money-input w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-bold"
+                           placeholder="Mfano: 1,500,000">
                 </div>
 
                 <!-- Invoice Date -->

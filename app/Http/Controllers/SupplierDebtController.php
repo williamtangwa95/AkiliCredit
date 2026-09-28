@@ -38,14 +38,30 @@ class SupplierDebtController extends Controller
             }
         }
 
-        $debts = $query->paginate(15)->withQueryString();
-        $suppliers = Supplier::orderBy('company')->get();
+        $isFiltered = $request->filled('search') || $request->filled('supplier_id') || $request->filled('status');
 
-        $totalDebt = Debt::sum('total_amount');
-        $totalRemain = Debt::sum('remaining_amount');
+        $totalDebt = (clone $query)->sum('total_amount');
+        $totalRemain = (clone $query)->sum('remaining_amount');
         $totalPaid = $totalDebt - $totalRemain;
 
-        return view('supplier_debts.index', compact('debts', 'suppliers', 'totalDebt', 'totalRemain', 'totalPaid'));
+        $overallTotalDebt = Debt::sum('total_amount');
+        $overallTotalRemain = Debt::sum('remaining_amount');
+        $overallTotalPaid = $overallTotalDebt - $overallTotalRemain;
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $debts = $query->paginate($perPage)->withQueryString();
+        $suppliers = Supplier::orderBy('company')->get();
+
+        return view('supplier_debts.index', compact(
+            'debts',
+            'suppliers',
+            'totalDebt',
+            'totalRemain',
+            'totalPaid',
+            'overallTotalDebt',
+            'overallTotalRemain',
+            'overallTotalPaid',
+            'isFiltered'
+        ));
     }
 
     public function create(Request $request)
@@ -59,6 +75,10 @@ class SupplierDebtController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('total_amount')) {
+            $request->merge(['total_amount' => str_replace(',', '', (string) $request->input('total_amount'))]);
+        }
+
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'invoice_number' => 'required|string|max:100',
@@ -108,6 +128,10 @@ class SupplierDebtController extends Controller
 
     public function update(Request $request, Debt $supplierDebt)
     {
+        if ($request->filled('total_amount')) {
+            $request->merge(['total_amount' => str_replace(',', '', (string) $request->input('total_amount'))]);
+        }
+
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'invoice_number' => 'required|string|max:100',

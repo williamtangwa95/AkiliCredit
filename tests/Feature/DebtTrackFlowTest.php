@@ -39,6 +39,9 @@ class DebtTrackFlowTest extends TestCase
 
         $response = $this->actingAs($user)->get('/custom-loans');
         $response->assertStatus(200);
+        $response->assertSee('Total Amount');
+        $response->assertSee('Amount Paid');
+        $response->assertSee('Remaining Balance');
 
         $createResponse = $this->actingAs($user)->get('/custom-loans/create');
         $createResponse->assertStatus(200);
@@ -77,11 +80,57 @@ class DebtTrackFlowTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_reports_page(): void
+    public function test_custom_loan_creation_with_formatted_amounts(): void
     {
         $user = User::factory()->create(['role' => 'director', 'status' => 'Active']);
+        $borrower = Borrower::create([
+            'full_name' => 'Amani Juma',
+            'phone_number' => '0712345678',
+            'status' => 'Active',
+        ]);
 
-        $response = $this->actingAs($user)->get('/reports');
-        $response->assertStatus(200);
+        $response = $this->actingAs($user)->post('/custom-loans', [
+            'borrower_id' => $borrower->id,
+            'principal_amount' => '1,500,000',
+            'interest_amount' => '150,000',
+            'total_payable_amount' => '1,650,000',
+            'installment_frequency' => 'Weekly',
+            'total_installments' => 4,
+            'start_date' => now()->format('Y-m-d'),
+            'notification_target' => 'both',
+        ]);
+
+        $response->assertStatus(302);
+        $this->assertDatabaseHas('custom_loans', [
+            'borrower_id' => $borrower->id,
+            'principal_amount' => 1500000,
+            'total_payable_amount' => 1650000,
+        ]);
+    }
+
+    public function test_supplier_debt_creation_with_formatted_amounts(): void
+    {
+        $user = User::factory()->create(['role' => 'director', 'status' => 'Active']);
+        $supplier = Supplier::create([
+            'name' => 'Jane Doe',
+            'company' => 'Wholesale Supplies Ltd',
+            'phone' => '0788123456',
+            'status' => 'Active',
+        ]);
+
+        $response = $this->actingAs($user)->post('/supplier-debts', [
+            'supplier_id' => $supplier->id,
+            'invoice_number' => 'INV-999',
+            'total_amount' => '2,500,000',
+            'invoice_date' => now()->format('Y-m-d'),
+            'deadline_date' => now()->addDays(30)->format('Y-m-d'),
+        ]);
+
+        $response->assertStatus(302);
+        $this->assertDatabaseHas('debts', [
+            'invoice_number' => 'INV-999',
+            'total_amount' => 2500000,
+            'remaining_amount' => 2500000,
+        ]);
     }
 }

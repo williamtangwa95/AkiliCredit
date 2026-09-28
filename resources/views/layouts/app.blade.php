@@ -449,8 +449,62 @@
         </div>
     </div>
 
-    <!-- Initialize Lucide Icons & Searchable Selects -->
+    <!-- Initialize Lucide Icons & Searchable Selects & Money Inputs -->
     <script>
+        window.formatMoney = function(val) {
+            if (val === null || val === undefined || val === '') return '';
+            let str = val.toString().replace(/[^\d.]/g, '');
+            let parts = str.split('.');
+            let intPart = parts[0];
+            let decPart = parts.length > 1 ? '.' + parts.slice(1).join('') : '';
+            intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return intPart + decPart;
+        };
+
+        window.unformatMoney = function(val) {
+            if (val === null || val === undefined) return 0;
+            let clean = val.toString().replace(/,/g, '').trim();
+            return parseFloat(clean) || 0;
+        };
+
+        window.initMoneyInputs = function() {
+            document.querySelectorAll('input.money-input').forEach(input => {
+                if (input.dataset.moneyInit) return;
+                input.dataset.moneyInit = 'true';
+
+                if (input.value) {
+                    input.value = window.formatMoney(input.value);
+                }
+
+                input.addEventListener('input', function(e) {
+                    const rawVal = this.value;
+                    const oldCursor = this.selectionStart;
+                    const rawBeforeCursor = rawVal.slice(0, oldCursor).replace(/,/g, '');
+                    
+                    const formatted = window.formatMoney(rawVal);
+                    this.value = formatted;
+                    
+                    let newCursor = 0;
+                    let nonCommaCount = 0;
+                    for (let i = 0; i < formatted.length; i++) {
+                        if (formatted[i] !== ',') {
+                            nonCommaCount++;
+                        }
+                        if (nonCommaCount === rawBeforeCursor.length) {
+                            newCursor = i + 1;
+                            break;
+                        }
+                    }
+                    if (rawBeforeCursor.length === 0) newCursor = 0;
+                    if (newCursor > formatted.length) newCursor = formatted.length;
+                    
+                    try {
+                        this.setSelectionRange(newCursor, newCursor);
+                    } catch (err) {}
+                });
+            });
+        };
+
         window.initTomSelects = function() {
             if (typeof TomSelect === 'undefined') return;
 
@@ -494,9 +548,20 @@
             });
         };
 
+        // Global form submit cleaner for money inputs
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (form && form.querySelectorAll) {
+                form.querySelectorAll('.money-input').forEach(input => {
+                    input.value = input.value.replace(/,/g, '');
+                });
+            }
+        }, true);
+
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             window.initTomSelects();
+            window.initMoneyInputs();
         });
     </script>
     @stack('scripts')

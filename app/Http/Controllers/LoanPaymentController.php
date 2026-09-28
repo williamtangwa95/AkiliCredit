@@ -27,6 +27,10 @@ class LoanPaymentController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('amount')) {
+            $request->merge(['amount' => str_replace(',', '', (string) $request->input('amount'))]);
+        }
+
         $loan = CustomLoan::findOrFail($request->custom_loan_id);
 
         $validated = $request->validate([

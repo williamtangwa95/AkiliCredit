@@ -25,7 +25,8 @@ class SupplierPaymentController extends Controller
             });
         }
 
-        $payments = $query->paginate(15)->withQueryString();
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $payments = $query->paginate($perPage)->withQueryString();
         $totalPayments = SupplierPayment::sum('amount');
 
         return view('supplier_payments.index', compact('payments', 'totalPayments'));
@@ -42,6 +43,10 @@ class SupplierPaymentController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('amount')) {
+            $request->merge(['amount' => str_replace(',', '', (string) $request->input('amount'))]);
+        }
+
         $debt = Debt::findOrFail($request->debt_id);
 
         $validated = $request->validate([

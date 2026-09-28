@@ -19,6 +19,37 @@
         </a>
     </div>
 
+    <!-- Search & Filter Bar -->
+    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+        <form method="GET" action="{{ route('supplier-payments.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Tafuta mlipaji, ankara, muuzaji..."
+                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+            </div>
+
+            <div>
+                <select name="per_page" class="no-search w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium" onchange="this.form.submit()">
+                    <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>Onyesha 10 kwa ukurasa</option>
+                    <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>Onyesha 25 kwa ukurasa</option>
+                    <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>Onyesha 50 kwa ukurasa</option>
+                    <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>Onyesha 100 kwa ukurasa</option>
+                </select>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold transition-all shadow-sm">
+                    {{ __('Filter') ?? 'Chuja' }}
+                </button>
+                @if(request()->hasAny(['search', 'per_page']))
+                    <a href="{{ route('supplier-payments.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs flex items-center justify-center font-medium" title="Rejesha Chujio">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
     <!-- Payments Table -->
     <div class="rounded-3xl bg-white border border-slate-200/90 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
@@ -71,11 +102,19 @@
             </table>
         </div>
 
-        @if($payments->hasPages())
-            <div class="p-4 border-t border-slate-100 bg-slate-50">
+        <!-- Table Pagination Footer -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                @if($payments->total() > 0)
+                    Inaonyesha <span class="font-bold text-slate-800">{{ $payments->firstItem() }}</span> hadi <span class="font-bold text-slate-800">{{ $payments->lastItem() }}</span> kati ya malipo <span class="font-bold text-slate-800">{{ $payments->total() }}</span>
+                @else
+                    Hakuna rekodi za malipo
+                @endif
+            </div>
+            <div>
                 {{ $payments->links() }}
             </div>
-        @endif
+        </div>
     </div>
 </div>
 @endsection

@@ -6,12 +6,29 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6" x-data="{
-    principal: {{ old('principal_amount', 1000000) }},
-    totalPayable: {{ old('total_payable_amount', 1000000) }},
+    principal: '{{ number_format((float)old('principal_amount', 1000000)) }}',
+    interest: '{{ old('interest_amount') ? number_format((float)old('interest_amount')) : '0' }}',
+    totalPayable: '{{ number_format((float)old('total_payable_amount', 1000000)) }}',
     installments: {{ old('total_installments', 4) }},
     frequency: '{{ old('installment_frequency', 'Weekly') }}',
+    
+    get numPrincipal() { return parseFloat(this.principal.toString().replace(/,/g, '')) || 0; },
+    get numInterest() { return parseFloat(this.interest.toString().replace(/,/g, '')) || 0; },
+    get numTotalPayable() { return parseFloat(this.totalPayable.toString().replace(/,/g, '')) || 0; },
+    
+    updatePrincipal(val) {
+        this.principal = window.formatMoney(val);
+        this.totalPayable = window.formatMoney(this.numPrincipal + this.numInterest);
+    },
+    updateInterest(val) {
+        this.interest = window.formatMoney(val);
+        this.totalPayable = window.formatMoney(this.numPrincipal + this.numInterest);
+    },
+    updateTotalPayable(val) {
+        this.totalPayable = window.formatMoney(val);
+    },
     get installmentAmount() {
-        return this.installments > 0 ? Math.round(this.totalPayable / this.installments) : 0;
+        return this.installments > 0 ? Math.round(this.numTotalPayable / this.installments) : 0;
     }
 }">
     <div class="flex items-center justify-between">
@@ -66,21 +83,26 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     <div class="space-y-1.5">
                         <label for="principal_amount" class="block text-xs font-bold text-slate-700">Kiasi cha Mkopo (TZS) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" name="principal_amount" id="principal_amount" required x-model="principal" @input="totalPayable = principal"
-                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                        <input type="text" inputmode="numeric" name="principal_amount" id="principal_amount" required 
+                               :value="principal" @input="updatePrincipal($event.target.value)"
+                               class="money-input w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium"
+                               placeholder="1,000,000">
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="interest_amount" class="block text-xs font-bold text-slate-700">Riba / Faida ya Ziada (TZS)</label>
-                        <input type="number" step="0.01" name="interest_amount" id="interest_amount" value="{{ old('interest_amount', 0) }}"
-                               @input="totalPayable = Number(principal) + Number($event.target.value)"
-                               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                        <input type="text" inputmode="numeric" name="interest_amount" id="interest_amount" 
+                               :value="interest" @input="updateInterest($event.target.value)"
+                               class="money-input w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium"
+                               placeholder="0">
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="total_payable_amount" class="block text-xs font-bold text-slate-700">Jumla Inayotakiwa Kulipwa (TZS) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" name="total_payable_amount" id="total_payable_amount" required x-model="totalPayable"
-                               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-bold">
+                        <input type="text" inputmode="numeric" name="total_payable_amount" id="total_payable_amount" required 
+                               :value="totalPayable" @input="updateTotalPayable($event.target.value)"
+                               class="money-input w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-bold"
+                               placeholder="1,000,000">
                     </div>
 
                     <div class="space-y-1.5">
@@ -104,6 +126,12 @@
                     <div class="space-y-1.5">
                         <label for="start_date" class="block text-xs font-bold text-slate-700">Tarehe ya Kuanza Mkopo <span class="text-rose-500">*</span></label>
                         <input type="date" name="start_date" id="start_date" required value="{{ old('start_date', date('Y-m-d')) }}"
+                               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="maturity_date" class="block text-xs font-bold text-slate-700">Tarehe ya Mwisho (Maturity Date)</label>
+                        <input type="date" name="maturity_date" id="maturity_date" value="{{ old('maturity_date') }}"
                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
                     </div>
                 </div>
@@ -141,7 +169,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 cursor-pointer transition-all flex items-center gap-3">
-                        <input type="radio" name="notification_target" value="Both" {{ old('notification_target', 'Both') == 'Both' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
+                        <input type="radio" name="notification_target" value="both" {{ old('notification_target', 'both') == 'both' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
                         <div>
                             <span class="block text-xs font-bold text-slate-900">{{ __('Both (Lender & Borrower)') }}</span>
                             <span class="block text-[11px] text-slate-500">Mkopeshaji & Mkopaji</span>
@@ -149,7 +177,7 @@
                     </label>
 
                     <label class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 cursor-pointer transition-all flex items-center gap-3">
-                        <input type="radio" name="notification_target" value="Lender Only" {{ old('notification_target') == 'Lender Only' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
+                        <input type="radio" name="notification_target" value="lender_only" {{ old('notification_target') == 'lender_only' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
                         <div>
                             <span class="block text-xs font-bold text-slate-900">{{ __('Lender Only') }}</span>
                             <span class="block text-[11px] text-slate-500">Kwa ofisi tu</span>
@@ -157,7 +185,7 @@
                     </label>
 
                     <label class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 cursor-pointer transition-all flex items-center gap-3">
-                        <input type="radio" name="notification_target" value="Borrower Only" {{ old('notification_target') == 'Borrower Only' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
+                        <input type="radio" name="notification_target" value="borrower_only" {{ old('notification_target') == 'borrower_only' ? 'checked' : '' }} class="text-[rgb(0,102,254)]">
                         <div>
                             <span class="block text-xs font-bold text-slate-900">{{ __('Borrower Only') }}</span>
                             <span class="block text-[11px] text-slate-500">Kwa mteja tu</span>
