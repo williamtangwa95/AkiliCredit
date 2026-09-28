@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script>
         tailwind.config = {
             theme: {
@@ -89,14 +90,17 @@
                     </div>
                 </div>
 
-                <!-- Password Field -->
-                <div class="space-y-1.5">
+                <!-- Password Field with Eye Toggle -->
+                <div class="space-y-1.5" x-data="{ showPass: false }">
                     <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700">{{ __('Password') }}</label>
                     <div class="relative">
                         <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3"></i>
-                        <input type="password" id="password" name="password" required value="password123"
-                               class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] focus:ring-2 focus:ring-blue-100 transition-all font-medium"
+                        <input :type="showPass ? 'text' : 'password'" id="password" name="password" required value="password123"
+                               class="w-full pl-11 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] focus:ring-2 focus:ring-blue-100 transition-all font-medium"
                                placeholder="••••••••">
+                        <button type="button" @click="showPass = !showPass" class="absolute right-3.5 top-2.5 text-slate-400 hover:text-[rgb(0,102,254)] transition-colors p-1" title="Toggle password visibility">
+                            <i class="bi text-base leading-none" :class="showPass ? 'bi-eye-slash text-[rgb(0,102,254)]' : 'bi-eye'"></i>
+                        </button>
                     </div>
                 </div>
 

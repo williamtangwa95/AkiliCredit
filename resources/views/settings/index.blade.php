@@ -70,10 +70,15 @@
                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)]">
                         </div>
 
-                        <div class="space-y-1.5">
+                        <div class="space-y-1.5" x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700">Beem Secret Key</label>
-                            <input type="password" name="beem_secret_key" value="{{ old('beem_secret_key', $setting->beem_secret_key) }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)]">
+                            <div class="relative">
+                                <input :type="show ? 'text' : 'password'" name="beem_secret_key" value="{{ old('beem_secret_key', $setting->beem_secret_key) }}"
+                                       class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)]">
+                                <button type="button" @click="show = !show" class="absolute right-3 top-2 text-slate-400 hover:text-[rgb(0,102,254)] transition-colors p-1">
+                                    <i class="bi text-base leading-none" :class="show ? 'bi-eye-slash text-[rgb(0,102,254)]' : 'bi-eye'"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="space-y-1.5 sm:col-span-2">

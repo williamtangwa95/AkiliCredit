@@ -64,16 +64,26 @@
                     <span class="text-xs font-bold text-slate-500">Badilisha Nenosiri (Acha wazi kama hutaki kubadili):</span>
                 </div>
 
-                <div class="space-y-1.5">
+                <div class="space-y-1.5" x-data="{ show: false }">
                     <label class="block text-xs font-bold text-slate-700">Nenosiri Jipya</label>
-                    <input type="password" name="password"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <div class="relative">
+                        <input :type="show ? 'text' : 'password'" name="password"
+                               class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                        <button type="button" @click="show = !show" class="absolute right-3 top-2 text-slate-400 hover:text-[rgb(0,102,254)] transition-colors p-1">
+                            <i class="bi text-base leading-none" :class="show ? 'bi-eye-slash text-[rgb(0,102,254)]' : 'bi-eye'"></i>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="space-y-1.5">
+                <div class="space-y-1.5" x-data="{ show: false }">
                     <label class="block text-xs font-bold text-slate-700">Thibitisha Nenosiri Jipya</label>
-                    <input type="password" name="password_confirmation"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <div class="relative">
+                        <input :type="show ? 'text' : 'password'" name="password_confirmation"
+                               class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                        <button type="button" @click="show = !show" class="absolute right-3 top-2 text-slate-400 hover:text-[rgb(0,102,254)] transition-colors p-1">
+                            <i class="bi text-base leading-none" :class="show ? 'bi-eye-slash text-[rgb(0,102,254)]' : 'bi-eye'"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
