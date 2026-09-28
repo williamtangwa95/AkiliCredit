@@ -11,7 +11,13 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierDebtController;
 use App\Http\Controllers\SupplierPaymentController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
+// Language Switcher Route
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['en', 'sw'])) {
+        session(['locale' => $locale]);
+    }
+    return redirect()->back();
+})->name('lang.switch');
 
 // Guest Authentication Routes
 Route::middleware('guest')->group(function () {

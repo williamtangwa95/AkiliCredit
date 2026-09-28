@@ -86,15 +86,67 @@ class Debt extends Model
         }
     }
 
+    public function isSettled(): bool
+    {
+        return (float) $this->remaining_amount <= 0;
+    }
+
+    public function calculateUrgency(): array
+    {
+        $status = $this->urgency_status;
+        $deadline = $this->deadline_date ? Carbon::parse($this->deadline_date) : null;
+        $remainingDays = $deadline ? Carbon::now()->startOfDay()->diffInDays($deadline->startOfDay(), false) : 0;
+
+        return [
+            'status' => $status,
+            'label' => match($status) {
+                'Normal' => '1. Kawaida',
+                'Coming' => '2. Inakaribia',
+                'Overdue' => '3. Inachelewa',
+                'Critical' => '4. Hatari',
+                default => 'Imelipwa'
+            },
+            'badge_class' => match($status) {
+                'Normal' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Coming' => 'bg-blue-50 text-[rgb(0,102,254)] border-blue-200',
+                'Overdue' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'Critical' => 'bg-rose-50 text-rose-700 border-rose-200',
+                default => 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            },
+            'remaining_days' => max(0, $remainingDays),
+        ];
+    }
+
     public function getUrgencyBadgeColorAttribute(): string
     {
         return match ($this->urgency_status) {
-            'Settled' => 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300',
-            'Normal' => 'bg-green-100 text-green-800 border-green-300 dark:bg-green-950 dark:text-green-300',
-            'Coming' => 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950 dark:text-blue-300',
-            'Overdue' => 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300',
-            'Critical' => 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950 dark:text-rose-300',
-            default => 'bg-gray-100 text-gray-800 border-gray-300',
+            'Settled' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Normal' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Coming' => 'bg-blue-50 text-[rgb(0,102,254)] border-blue-200',
+            'Overdue' => 'bg-amber-50 text-amber-700 border-amber-200',
+            'Critical' => 'bg-rose-50 text-rose-700 border-rose-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
+    }
+
+    // Aliases for view flexibility
+    public function getTotalCostAttribute(): float
+    {
+        return (float) $this->total_amount;
+    }
+
+    public function getRemainingBalanceAttribute(): float
+    {
+        return (float) $this->remaining_amount;
+    }
+
+    public function getDueDateAttribute(): ?Carbon
+    {
+        return $this->deadline_date ? Carbon::parse($this->deadline_date) : null;
+    }
+
+    public function getReceivedDateAttribute(): ?Carbon
+    {
+        return $this->invoice_date ? Carbon::parse($this->invoice_date) : null;
     }
 }

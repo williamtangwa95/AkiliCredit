@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Madeni ya Wauzaji')
-@section('header_title', 'Madeni ya Wauzaji (Accounts Payable)')
+@section('title', __('Supplier Debts'))
+@section('header_title', __('Accounts Payable'))
 @section('header_subtitle', 'Usimamizi wa ankara za bidhaa, madaraja ya ukomo (Urgency), na malipo')
 
 @section('content')
@@ -9,46 +9,46 @@
     <!-- Header Stats & Action -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-            <h2 class="text-lg font-bold text-white">Ankara & Madeni ya Wauzaji</h2>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+            <h2 class="text-lg font-black text-slate-900">{{ __('Invoices & Debts') }}</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[rgb(0,102,254)] border border-blue-200">
                 {{ $debts->total() }} Ankara
             </span>
         </div>
         <a href="{{ route('supplier-debts.create') }}" 
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold shadow-lg shadow-cyan-500/20 transition-all">
+           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Ongeza Ankara Mpya</span>
+            <span>{{ __('Add New Invoice') }}</span>
         </a>
     </div>
 
     <!-- Summary Banner -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span class="text-xs text-slate-400 block">Jumla ya Madeni Yote:</span>
-            <strong class="text-lg font-extrabold text-white mt-1 block">TZS {{ number_format($totalDebt) }}</strong>
+        <div class="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm">
+            <span class="text-xs text-slate-500 font-medium block">{{ __('Total Amount') }}:</span>
+            <strong class="text-xl font-black text-slate-900 mt-1 block">TZS {{ number_format($totalDebt) }}</strong>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span class="text-xs text-slate-400 block">Jumla Iliyolipwa:</span>
-            <strong class="text-lg font-extrabold text-emerald-400 mt-1 block">TZS {{ number_format($totalPaid) }}</strong>
+        <div class="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm">
+            <span class="text-xs text-slate-500 font-medium block">{{ __('Amount Paid') }}:</span>
+            <strong class="text-xl font-black text-emerald-600 mt-1 block">TZS {{ number_format($totalPaid) }}</strong>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span class="text-xs text-slate-400 block">Salio Linalobakia (Tunayodaiwa):</span>
-            <strong class="text-lg font-extrabold text-rose-400 mt-1 block">TZS {{ number_format($totalRemain) }}</strong>
+        <div class="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm">
+            <span class="text-xs text-slate-500 font-medium block">{{ __('Remaining Balance') }}:</span>
+            <strong class="text-xl font-black text-rose-600 mt-1 block">TZS {{ number_format($totalRemain) }}</strong>
         </div>
     </div>
 
     <!-- Filters -->
-    <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
         <form method="GET" action="{{ route('supplier-debts.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3"></i>
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Tafuta ankara..."
-                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
             </div>
 
             <div>
-                <select name="supplier_id" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500">
-                    <option value="">Wauzaji Wote</option>
+                <select name="supplier_id" placeholder="{{ __('Suppliers') }}: Zote" class="searchable-select w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <option value="">{{ __('Suppliers') }}: Zote</option>
                     @foreach($suppliers as $supplier)
                         <option value="{{ $supplier->id }}" {{ request('supplier_id') == $supplier->id ? 'selected' : '' }}>
                             {{ $supplier->company }}
@@ -58,86 +58,94 @@
             </div>
 
             <div>
-                <select name="status" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500">
-                    <option value="">Hali ya Ankara</option>
-                    <option value="unpaid" {{ request('status') == 'unpaid' ? 'selected' : '' }}>Inayodaiwa (Unpaid)</option>
-                    <option value="settled" {{ request('status') == 'settled' ? 'selected' : '' }}>Imelipwa Yote (Settled)</option>
+                <select name="urgency" class="no-search w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <option value="">Madaraja ya Ukomo (Yote)</option>
+                    <option value="normal" {{ request('urgency') == 'normal' ? 'selected' : '' }}>1. Kawaida (&ge; 50%)</option>
+                    <option value="coming" {{ request('urgency') == 'coming' ? 'selected' : '' }}>2. Inakaribia (25% - 50%)</option>
+                    <option value="overdue" {{ request('urgency') == 'overdue' ? 'selected' : '' }}>3. Inachelewa (0% - 25%)</option>
+                    <option value="critical" {{ request('urgency') == 'critical' ? 'selected' : '' }}>4. Hatari (&le; 0%)</option>
                 </select>
             </div>
 
             <div class="flex gap-2">
-                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Chuja</button>
-                @if(request()->hasAny(['search', 'supplier_id', 'status']))
-                    <a href="{{ route('supplier-debts.index') }}" class="px-3 py-2 rounded-xl bg-slate-950 text-slate-400 hover:text-white border border-slate-800 text-xs flex items-center justify-center">Safisha</a>
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold transition-all shadow-sm">
+                    {{ __('Filter') ?? 'Chuja' }}
+                </button>
+                @if(request()->hasAny(['search', 'supplier_id', 'urgency']))
+                    <a href="{{ route('supplier-debts.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs flex items-center justify-center font-medium">
+                        {{ __('Cancel') }}
+                    </a>
                 @endif
             </div>
         </form>
     </div>
 
     <!-- Debts Table -->
-    <div class="rounded-3xl bg-slate-900/60 border border-slate-800 overflow-hidden shadow-xl">
+    <div class="rounded-3xl bg-white border border-slate-200/90 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-                <thead class="uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px]">
+            <table class="w-full text-left text-xs text-slate-700">
+                <thead class="uppercase bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-bold">
                     <tr>
-                        <th class="px-5 py-3.5">Ankara (Invoice#)</th>
-                        <th class="px-5 py-3.5">Muuzaji</th>
-                        <th class="px-5 py-3.5">Tarehe & Ukomo</th>
-                        <th class="px-5 py-3.5 text-right">Jumla ya Ankara</th>
-                        <th class="px-5 py-3.5 text-right">Salio Lililobakia</th>
-                        <th class="px-5 py-3.5 text-center">Daraja la Ukomo</th>
-                        <th class="px-5 py-3.5 text-right">Kitendo</th>
+                        <th class="px-5 py-3.5">Muuza Huduma</th>
+                        <th class="px-5 py-3.5">Muda & Tarehe</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('Total Amount') }}</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('Amount Paid') }}</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('Remaining Balance') }}</th>
+                        <th class="px-5 py-3.5 text-center">Daraja la Uharaka</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('Action') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60">
+                <tbody class="divide-y divide-slate-100">
                     @forelse($debts as $debt)
-                        <tr class="hover:bg-slate-800/30 transition-colors">
-                            <td class="px-5 py-4 font-bold text-white">
-                                <a href="{{ route('supplier-debts.show', $debt) }}" class="text-cyan-400 hover:underline">
-                                    {{ $debt->invoice_number }}
-                                </a>
-                                <div class="text-[10px] text-slate-500 font-normal truncate max-w-[180px]">{{ $debt->description ?: 'Bila maelezo' }}</div>
-                            </td>
-                            <td class="px-5 py-4">
-                                <a href="{{ route('suppliers.show', $debt->supplier) }}" class="font-semibold text-slate-200 hover:text-white">
+                        @php
+                            $urgency = $debt->calculateUrgency();
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="px-5 py-4 font-bold text-slate-900">
+                                <a href="{{ route('supplier-debts.show', $debt) }}" class="text-[rgb(0,102,254)] hover:underline">
                                     {{ $debt->supplier->company }}
                                 </a>
-                                <div class="text-[10px] text-slate-500">{{ $debt->supplier->phone }}</div>
+                                <div class="text-[10px] text-slate-400 font-normal">Ankara: {{ $debt->invoice_number }}</div>
                             </td>
                             <td class="px-5 py-4">
-                                <div>Kuanzia: {{ $debt->invoice_date->format('d/m/Y') }}</div>
-                                <div class="text-[11px] text-slate-400 font-semibold">Ukomo: {{ $debt->deadline_date->format('d/m/Y') }}</div>
+                                <div class="font-semibold text-slate-800">Mwisho: {{ $debt->due_date ? $debt->due_date->format('d/m/Y') : '-' }}</div>
+                                <div class="text-[10px] text-slate-400">Ilianza: {{ $debt->received_date ? $debt->received_date->format('d/m/Y') : '-' }}</div>
                             </td>
-                            <td class="px-5 py-4 text-right font-medium text-slate-200">
-                                TZS {{ number_format($debt->total_amount) }}
+                            <td class="px-5 py-4 text-right font-semibold text-slate-800">
+                                TZS {{ number_format($debt->total_cost) }}
                             </td>
-                            <td class="px-5 py-4 text-right font-bold text-rose-400">
-                                TZS {{ number_format($debt->remaining_amount) }}
+                            <td class="px-5 py-4 text-right text-emerald-600 font-bold">
+                                TZS {{ number_format($debt->paid_amount) }}
+                            </td>
+                            <td class="px-5 py-4 text-right font-black text-rose-600">
+                                TZS {{ number_format($debt->remaining_balance) }}
                             </td>
                             <td class="px-5 py-4 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $debt->urgency_badge_color }}">
-                                    {{ $debt->urgency_status }}
-                                </span>
+                                @if($debt->isSettled())
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        {{ __('Settled') }}
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $urgency['badge_class'] }}">
+                                        {{ $urgency['label'] }} ({{ $urgency['remaining_days'] }}siku)
+                                    </span>
+                                @endif
                             </td>
-                            <td class="px-5 py-4 text-right space-x-2">
-                                <a href="{{ route('supplier-debts.show', $debt) }}" 
-                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px]">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    <span>Tazama</span>
+                            <td class="px-5 py-4 text-right space-x-1">
+                                <a href="{{ route('supplier-debts.show', $debt) }}" class="inline-flex p-1.5 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-blue-100 transition-colors" title="{{ __('View') }}">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
                                 </a>
-                                @if($debt->remaining_amount > 0)
-                                    <a href="{{ route('supplier-payments.create', ['debt_id' => $debt->id]) }}" 
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px]">
-                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                        <span>Lipa</span>
+                                @if(!$debt->isSettled())
+                                    <a href="{{ route('supplier-payments.create', ['debt_id' => $debt->id]) }}" class="inline-flex p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors" title="{{ __('Receive Payment') }}">
+                                        <i data-lucide="credit-card" class="w-4 h-4"></i>
                                     </a>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-12 text-center text-slate-500">
-                                Hakuna rekodi za ankara zilizopatikana.
+                            <td colspan="7" class="py-12 text-center text-slate-400 text-xs">
+                                Hakuna ankara za madeni zilizopatikana.
                             </td>
                         </tr>
                     @endforelse
@@ -146,7 +154,7 @@
         </div>
 
         @if($debts->hasPages())
-            <div class="p-4 border-t border-slate-800 bg-slate-950/40">
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
                 {{ $debts->links() }}
             </div>
         @endif

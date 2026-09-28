@@ -8,21 +8,21 @@
 <div class="space-y-6">
     <!-- Back & Action Header -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <a href="{{ route('custom-loans.index') }}" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+        <a href="{{ route('custom-loans.index') }}" class="text-xs text-slate-500 hover:text-[rgb(0,102,254)] font-bold flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Rudi kwenye orodha</span>
         </a>
         <div class="flex items-center gap-3">
             <form method="POST" action="{{ route('custom-loans.remind', $loan) }}">
                 @csrf
-                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold transition-all">
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                    <span>Tuma SMS ya Ukumbusho Sasa</span>
+                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all shadow-sm">
+                    <i data-lucide="send" class="w-4 h-4 text-amber-600"></i>
+                    <span>Tuma SMS ya Ukumbusho</span>
                 </button>
             </form>
             @if($loan->remaining_balance > 0)
                 <a href="{{ route('loan-payments.create', ['loan_id' => $loan->id]) }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-500/20 transition-all">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Pokea Malipo ya Awamu</span>
                 </a>
@@ -33,182 +33,177 @@
     <!-- Loan Overview Cards -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Card 1: Borrower Profile -->
-        <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="rounded-3xl bg-white border border-slate-200/90 p-6 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Taarifa za Mkopaji</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">KYC</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[rgb(0,102,254)] border border-blue-200">KYC</span>
             </div>
-            <div class="space-y-3 text-xs">
+            <div class="space-y-3 text-xs font-medium">
                 <div>
-                    <span class="text-slate-500 block">Jina Kamili:</span>
-                    <a href="{{ route('borrowers.show', $loan->borrower) }}" class="text-sm font-bold text-white hover:text-cyan-400">
+                    <span class="text-slate-400 block text-[11px]">Jina Kamili:</span>
+                    <a href="{{ route('borrowers.show', $loan->borrower) }}" class="text-sm font-bold text-slate-900 hover:text-[rgb(0,102,254)]">
                         {{ $loan->borrower->full_name }}
                     </a>
                 </div>
                 <div>
-                    <span class="text-slate-500 block">Nambari ya Simu:</span>
-                    <span class="text-slate-200 font-semibold">{{ $loan->borrower->phone_number }}</span>
+                    <span class="text-slate-400 block text-[11px]">Nambari ya Simu:</span>
+                    <span class="text-slate-800 font-bold">{{ $loan->borrower->phone_number }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block">NIDA / Kitambulisho:</span>
-                    <span class="text-slate-200">{{ $loan->borrower->national_id_nin ?: 'Hakuna' }}</span>
+                    <span class="text-slate-400 block text-[11px]">NIDA / Kitambulisho:</span>
+                    <span class="text-slate-700">{{ $loan->borrower->national_id_nin ?: 'Hakuna' }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block">Anwani ya Makazi:</span>
-                    <span class="text-slate-200">{{ $loan->borrower->physical_address ?: 'Hakuna' }}</span>
+                    <span class="text-slate-400 block text-[11px]">Anwani ya Makazi:</span>
+                    <span class="text-slate-700">{{ $loan->borrower->physical_address ?: 'Hakuna' }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block">Mdhamini (Guarantor):</span>
-                    <span class="text-slate-200">{{ $loan->borrower->guarantor_name ?: '-' }} ({{ $loan->borrower->guarantor_phone ?: '-' }})</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 2: Loan Terms -->
-        <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Vipimo vya Mkopo</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $loan->status === 'Completed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30' }}">
-                    {{ $loan->status }}
-                </span>
-            </div>
-            <div class="space-y-3 text-xs">
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Kiasi Kilichokopeshwa:</span>
-                    <span class="text-slate-200 font-semibold">TZS {{ number_format($loan->principal_amount) }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Jumla ya Kulipa:</span>
-                    <span class="text-white font-bold">TZS {{ number_format($loan->total_payable_amount) }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Tarehe ya Kuanza:</span>
-                    <span class="text-slate-200">{{ $loan->start_date->format('d M Y') }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Mwisho wa Deni:</span>
-                    <span class="text-amber-300 font-bold">{{ $loan->maturity_date->format('d M Y') }}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Mpangilio:</span>
-                    <span class="text-slate-200">{{ $loan->total_installments }} Awamu ({{ $loan->installment_frequency }})</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Walengwa wa Arifa:</span>
-                    <span class="text-cyan-400 font-semibold">
-                        {{ match($loan->notification_target) {
-                            'lender_only' => 'Lender Pekee',
-                            'borrower_only' => 'Mkopaji Pekee',
-                            'both' => 'Wote Wawili (Both)',
-                            default => $loan->notification_target
-                        } }}
+                    <span class="text-slate-400 block text-[11px]">Mlaji wa Arifa (Target):</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                        {{ $loan->notification_target }}
                     </span>
                 </div>
             </div>
         </div>
 
-        <!-- Card 3: Financial Progress Bar -->
-        <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 space-y-4 flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Maendeleo ya Ulipaji</span>
-                    <span class="text-xs font-extrabold text-cyan-400">{{ $loan->progress_percentage }}%</span>
+        <!-- Card 2: Financial Breakdown -->
+        <div class="rounded-3xl bg-white border border-slate-200/90 p-6 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Muhtasari wa Fedha</span>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $loan->status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-[rgb(0,102,254)] border border-blue-200' }}">
+                    {{ $loan->status }}
+                </span>
+            </div>
+            <div class="space-y-3 text-xs font-medium">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Mkopo Halisi (Principal):</span>
+                    <span class="font-bold text-slate-900">TZS {{ number_format($loan->principal_amount) }}</span>
                 </div>
-                <div class="mt-4 space-y-2">
-                    <div class="flex justify-between text-xs">
-                        <span class="text-slate-400">Kiasi Kilicholipwa:</span>
-                        <span class="text-emerald-400 font-bold">TZS {{ number_format($loan->total_paid_amount) }}</span>
-                    </div>
-                    <div class="flex justify-between text-xs">
-                        <span class="text-slate-400">Salio Linalobakia:</span>
-                        <span class="text-2xl font-black text-amber-300">TZS {{ number_format($loan->remaining_balance) }}</span>
-                    </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Riba (Interest):</span>
+                    <span class="font-bold text-slate-900">TZS {{ number_format($loan->interest_amount) }}</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-100">
+                    <span class="text-slate-700 font-bold">Jumla Inayotakiwa:</span>
+                    <span class="font-black text-slate-900 text-sm">TZS {{ number_format($loan->total_payable_amount) }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-700 font-bold">Zilizolipwa:</span>
+                    <span class="font-black text-emerald-600 text-sm">TZS {{ number_format($loan->total_paid_amount) }}</span>
+                </div>
+                <div class="flex justify-between p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                    <span class="text-amber-800 font-bold">Baki Inayodaiwa:</span>
+                    <span class="font-black text-amber-700 text-base">TZS {{ number_format($loan->remaining_balance) }}</span>
                 </div>
             </div>
+        </div>
 
-            <!-- Progress Bar -->
-            <div class="space-y-2">
-                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full transition-all duration-500"
-                         style="width: {{ $loan->progress_percentage }}%"></div>
+        <!-- Card 3: Installments & Duration -->
+        <div class="rounded-3xl bg-white border border-slate-200/90 p-6 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Muda na Mzunguko</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    {{ $loan->installment_frequency }}
+                </span>
+            </div>
+            <div class="space-y-3 text-xs font-medium">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Idadi ya Awamu:</span>
+                    <span class="font-bold text-slate-900">{{ $loan->total_installments }} Awamu</span>
                 </div>
-                <div class="text-[11px] text-slate-500 text-center">
-                    {{ $loan->status === 'Completed' ? 'Deni hili limelipwa kikamilifu.' : 'Malipo yanaendelea kulingana na ratiba.' }}
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Tarehe ya Kuanza:</span>
+                    <span class="font-bold text-slate-900">{{ $loan->start_date->format('d M Y') }}</span>
                 </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Tarehe ya Mwisho (Maturity):</span>
+                    <span class="font-bold text-rose-600">{{ $loan->maturity_date->format('d M Y') }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Kiasi cha Kila Awamu:</span>
+                    <span class="font-bold text-slate-900">TZS {{ number_format(round($loan->total_payable_amount / max(1, $loan->total_installments))) }}</span>
+                </div>
+                @if($loan->notes)
+                    <div class="pt-2 border-t border-slate-100 text-slate-500">
+                        <span class="block text-[11px] font-bold text-slate-400">Maelezo:</span>
+                        {{ $loan->notes }}
+                    </div>
+                @endif
             </div>
         </div>
     </div>
 
-    <!-- Installment Schedule Table -->
-    <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 shadow-xl space-y-4">
+    <!-- Section: Installment Schedule Table -->
+    <div class="rounded-3xl bg-white border border-slate-200/90 overflow-hidden shadow-sm space-y-4 p-6">
         <div class="flex items-center justify-between">
-            <div>
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="calendar-range" class="w-5 h-5 text-amber-400"></i>
-                    <span>Ratiba ya Awamu za Malipo (Installment Schedule)</span>
-                </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Uchanganuzi wa kila awamu, tarehe ya mwisho, na hali ya ulipaji</p>
-            </div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="calendar" class="w-5 h-5 text-[rgb(0,102,254)]"></i>
+                <span>Ratiba Kamili ya Awamu (Installment Schedule)</span>
+            </h3>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-                <thead class="uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px]">
+            <table class="w-full text-left text-xs text-slate-700">
+                <thead class="uppercase bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-bold">
                     <tr>
-                        <th class="px-5 py-3">Awamu</th>
-                        <th class="px-5 py-3">Tarehe ya Malipo (Due Date)</th>
-                        <th class="px-5 py-3 text-right">Kiasi Kinachotakiwa</th>
-                        <th class="px-5 py-3 text-right">Kiasi Kilicholipwa</th>
-                        <th class="px-5 py-3 text-right">Salio la Awamu</th>
-                        <th class="px-5 py-3 text-center">Hali</th>
-                        <th class="px-5 py-3 text-center">Ukumbusho wa SMS</th>
+                        <th class="px-5 py-3.5">Awamu #</th>
+                        <th class="px-5 py-3.5">Tarehe ya Kulipa (Due Date)</th>
+                        <th class="px-5 py-3.5 text-right">Kiasi Kinachotakiwa</th>
+                        <th class="px-5 py-3.5 text-right">Kiasi Kilicholipwa</th>
+                        <th class="px-5 py-3.5 text-right">Baki ya Awamu</th>
+                        <th class="px-5 py-3.5 text-center">{{ __('Status') }}</th>
+                        <th class="px-5 py-3.5 text-center">Vikumbusho Vilivyotumwa</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60">
-                    @foreach($loan->installments as $installment)
-                        <tr class="hover:bg-slate-800/30 transition-colors {{ $installment->status === 'Paid' ? 'bg-emerald-500/5' : '' }}">
-                            <td class="px-5 py-3.5 font-bold text-white">
-                                Awamu #{{ $installment->installment_number }}
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($loan->installments as $inst)
+                        <tr class="hover:bg-slate-50/70 transition-colors {{ $inst->status === 'Paid' ? 'bg-emerald-50/20' : '' }}">
+                            <td class="px-5 py-4 font-bold text-slate-900">
+                                Awamu #{{ $inst->installment_number }}
                             </td>
-                            <td class="px-5 py-3.5">
-                                <div class="font-semibold text-slate-200">{{ $installment->due_date->format('d M Y') }}</div>
-                                <div class="text-[10px] {{ $installment->is_overdue ? 'text-rose-400 font-bold' : 'text-slate-500' }}">
-                                    @if($installment->status === 'Paid')
-                                        Imekamilika
-                                    @elseif($installment->days_until_due < 0)
-                                        Imechelewa siku {{ abs($installment->days_until_due) }}
-                                    @elseif($installment->days_until_due == 0)
-                                        Inatakiwa kulipwa leo!
-                                    @else
-                                        Zimebaki siku {{ $installment->days_until_due }}
-                                    @endif
-                                </div>
-                            </td>
-                            <td class="px-5 py-3.5 text-right font-medium text-slate-200">
-                                TZS {{ number_format($installment->amount_due) }}
-                            </td>
-                            <td class="px-5 py-3.5 text-right text-emerald-400 font-semibold">
-                                TZS {{ number_format($installment->amount_paid) }}
-                            </td>
-                            <td class="px-5 py-3.5 text-right font-bold text-amber-300">
-                                TZS {{ number_format($installment->remaining_amount) }}
-                            </td>
-                            <td class="px-5 py-3.5 text-center">
-                                @if($installment->status === 'Paid')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Imelipwa</span>
-                                @elseif($installment->status === 'Partial')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/30">Kiasi</span>
-                                @elseif($installment->is_overdue)
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30">Imechelewa</span>
-                                @else
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Inasubiri</span>
+                            <td class="px-5 py-4 font-medium">
+                                <span class="{{ $inst->due_date->isPast() && $inst->remaining_amount > 0 ? 'text-rose-600 font-bold' : 'text-slate-800' }}">
+                                    {{ $inst->due_date->format('d M Y') }}
+                                </span>
+                                @if($inst->due_date->isPast() && $inst->remaining_amount > 0)
+                                    <span class="block text-[10px] text-rose-500 font-bold">Imepita muda</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-center text-[11px] text-slate-400">
-                                @if($installment->last_reminder_sent_at)
-                                    <span class="text-cyan-400">Ilitumwa {{ $installment->last_reminder_sent_at->format('d/m H:i') }}</span>
+                            <td class="px-5 py-4 text-right font-semibold text-slate-800">
+                                TZS {{ number_format($inst->amount) }}
+                            </td>
+                            <td class="px-5 py-4 text-right text-emerald-600 font-bold">
+                                TZS {{ number_format($inst->paid_amount) }}
+                            </td>
+                            <td class="px-5 py-4 text-right font-black {{ $inst->remaining_amount > 0 ? 'text-amber-700' : 'text-slate-400' }}">
+                                TZS {{ number_format($inst->remaining_amount) }}
+                            </td>
+                            <td class="px-5 py-4 text-center">
+                                @if($inst->status === 'Paid')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        {{ __('Settled') }}
+                                    </span>
+                                @elseif($inst->status === 'Overdue')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        {{ __('Overdue') }}
+                                    </span>
+                                @elseif($inst->status === 'Partially Paid')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                        {{ __('Partially Paid') }}
+                                    </span>
                                 @else
-                                    <span class="text-slate-600">-</span>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                                        {{ __('Pending') }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4 text-center text-slate-500">
+                                @if($inst->reminder_sent_count > 0)
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[rgb(0,102,254)]">
+                                        {{ $inst->reminder_sent_count }}x Mara
+                                    </span>
+                                @else
+                                    <span class="text-[10px] text-slate-400">-</span>
                                 @endif
                             </td>
                         </tr>
@@ -218,52 +213,62 @@
         </div>
     </div>
 
-    <!-- Payment History Table -->
-    <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 shadow-xl space-y-4">
-        <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="receipt-text" class="w-5 h-5 text-emerald-400"></i>
-                <span>Historia ya Malipo Yaliyofanyika (Payment Receipts Log)</span>
-            </h3>
-        </div>
+    <!-- Section: Payments History -->
+    <div class="rounded-3xl bg-white border border-slate-200/90 overflow-hidden shadow-sm space-y-4 p-6">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="receipt" class="w-5 h-5 text-emerald-600"></i>
+            <span>Historia ya Malipo Yaliyopokelewa</span>
+        </h3>
 
-        @if($loan->payments->isEmpty())
-            <div class="py-8 text-center text-slate-500 text-xs">
-                Bado hakuna malipo yaliyorekodiwa kwa mkopo huu.
-            </div>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-300">
-                    <thead class="uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px]">
-                        <tr>
-                            <th class="px-5 py-3">Namba ya Risiti</th>
-                            <th class="px-5 py-3">Tarehe</th>
-                            <th class="px-5 py-3">Njia ya Malipo</th>
-                            <th class="px-5 py-3 text-right">Kiasi Kilicholipwa</th>
-                            <th class="px-5 py-3">Maelezo</th>
-                            <th class="px-5 py-3 text-right">Risiti ya PDF</th>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+                <thead class="uppercase bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-bold">
+                    <tr>
+                        <th class="px-5 py-3.5">Namba ya Risiti</th>
+                        <th class="px-5 py-3.5">Tarehe ya Malipo</th>
+                        <th class="px-5 py-3.5">Njia ya Malipo</th>
+                        <th class="px-5 py-3.5">Namba ya Muamala</th>
+                        <th class="px-5 py-3.5 text-right">Kiasi Kilicholipwa</th>
+                        <th class="px-5 py-3.5 text-right">Risiti</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($loan->payments as $payment)
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="px-5 py-4 font-bold text-slate-900">
+                                {{ $payment->receipt_number }}
+                            </td>
+                            <td class="px-5 py-4 font-medium text-slate-800">
+                                {{ $payment->payment_date->format('d M Y') }}
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                                    {{ $payment->payment_method }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 font-mono text-slate-600">
+                                {{ $payment->reference_number ?: '-' }}
+                            </td>
+                            <td class="px-5 py-4 text-right font-black text-emerald-600 text-sm">
+                                TZS {{ number_format($payment->amount) }}
+                            </td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('loan-payments.receipt', $payment) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-blue-100 font-bold transition-colors">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    <span>Risiti</span>
+                                </a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800/60">
-                        @foreach($loan->payments as $payment)
-                            <tr class="hover:bg-slate-800/30 transition-colors">
-                                <td class="px-5 py-3.5 font-bold text-white">{{ $payment->receipt_number }}</td>
-                                <td class="px-5 py-3.5 text-slate-300">{{ $payment->payment_date->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3.5 text-slate-300">{{ $payment->payment_method }} {{ $payment->reference_number ? "({$payment->reference_number})" : '' }}</td>
-                                <td class="px-5 py-3.5 text-right font-extrabold text-emerald-400">TZS {{ number_format($payment->amount) }}</td>
-                                <td class="px-5 py-3.5 text-slate-400">{{ $payment->notes ?: '-' }}</td>
-                                <td class="px-5 py-3.5 text-right">
-                                    <a href="{{ route('loan-payments.receipt', $payment) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-medium">
-                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                        <span>Pakua PDF</span>
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
+                                Bado hakuna malipo yaliyorekodiwa kwa mkopo huu.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection
