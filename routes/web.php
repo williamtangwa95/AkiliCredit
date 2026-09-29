@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::post('custom-loans/{customLoan}/remind', [CustomLoanController::class, 'sendManualReminder'])->name('custom-loans.remind');
     Route::get('loan-payments/create', [LoanPaymentController::class, 'create'])->name('loan-payments.create');
     Route::post('loan-payments', [LoanPaymentController::class, 'store'])->name('loan-payments.store');
+    Route::delete('loan-payments/{loanPayment}', [LoanPaymentController::class, 'destroy'])->name('loan-payments.destroy');
     Route::get('loan-payments/{loanPayment}/receipt', [LoanPaymentController::class, 'downloadReceipt'])->name('loan-payments.receipt');
 
     // 3. Reports & PDF Exports

@@ -229,7 +229,7 @@
                         <th class="px-5 py-3.5">Njia ya Malipo</th>
                         <th class="px-5 py-3.5">Namba ya Muamala</th>
                         <th class="px-5 py-3.5 text-right">Kiasi Kilicholipwa</th>
-                        <th class="px-5 py-3.5 text-right">Risiti</th>
+                        <th class="px-5 py-3.5 text-right">Kitendo (Action)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -253,10 +253,19 @@
                                 TZS {{ number_format($payment->amount) }}
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <a href="{{ route('loan-payments.receipt', $payment) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-blue-100 font-bold transition-colors">
-                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                    <span>Risiti</span>
-                                </a>
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('loan-payments.receipt', $payment) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-blue-100 font-bold transition-colors" title="Pakua Risiti">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                        <span>Risiti</span>
+                                    </a>
+                                    <form method="POST" action="{{ route('loan-payments.destroy', $payment) }}" class="inline" onsubmit="return confirm('Je, una uhakika unataka kufuta malipo haya ya TZS {{ number_format($payment->amount) }}? Kiasi hiki kitarejeshwa kwenye deni la mkopo.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors" title="Futa Malipo (Rejesha Deni)">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

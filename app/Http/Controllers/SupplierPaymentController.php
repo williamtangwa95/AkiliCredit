@@ -27,18 +27,36 @@ class SupplierPaymentController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
         $payments = $query->paginate($perPage)->withQueryString();
-        $totalPayments = SupplierPayment::sum('amount');
 
-        return view('supplier_payments.index', compact('payments', 'totalPayments'));
+        $overallTotalPayments = SupplierPayment::sum('amount');
+        $filteredTotalPayments = (clone $query)->sum('amount');
+        $thisMonthPayments = SupplierPayment::whereMonth('payment_date', now()->month)
+            ->whereYear('payment_date', now()->year)
+            ->sum('amount');
+        $isFiltered = $request->filled('search');
+
+        $debtId = $request->input('debt_id');
+        $selectedDebt = $debtId ? Debt::with('supplier')->find($debtId) : null;
+        $unpaidDebts = Debt::with('supplier')->where('remaining_amount', '>', 0)->orderBy('invoice_date')->get();
+
+        return view('supplier_payments.index', compact(
+            'payments',
+            'overallTotalPayments',
+            'filteredTotalPayments',
+            'thisMonthPayments',
+            'isFiltered',
+            'unpaidDebts',
+            'selectedDebt'
+        ));
     }
 
     public function create(Request $request)
     {
-        $debtId = $request->input('debt_id');
-        $selectedDebt = $debtId ? Debt::with('supplier')->findOrFail($debtId) : null;
-        $unpaidDebts = Debt::with('supplier')->where('remaining_amount', '>', 0)->orderBy('invoice_date')->get();
-
-        return view('supplier_payments.create', compact('selectedDebt', 'unpaidDebts'));
+        $params = ['open_modal' => 1];
+        if ($request->filled('debt_id')) {
+            $params['debt_id'] = $request->input('debt_id');
+        }
+        return redirect()->route('supplier-payments.index', $params);
     }
 
     public function store(Request $request)
@@ -84,7 +102,7 @@ class SupplierPaymentController extends Controller
             $debt->update(['remaining_amount' => $newRemain]);
         });
 
-        return redirect()->route('supplier-debts.show', $debt)
+        return redirect()->route('supplier-payments.index')
             ->with('success', 'Malipo ya TZS ' . number_format($validated['amount']) . ' yamerekodiwa kikamilifu.');
     }
 

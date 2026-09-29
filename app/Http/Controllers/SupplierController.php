@@ -27,26 +27,26 @@ class SupplierController extends Controller
 
     public function create()
     {
-        return view('suppliers.create');
+        return redirect()->route('suppliers.index', ['open_modal' => 1]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'nullable|string|max:255',
             'company' => 'required|string|max:255',
             'company_description' => 'nullable|string',
             'address' => 'nullable|string|max:255',
             'account_number' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:50',
             'email' => 'nullable|email|max:255',
             'tin_number' => 'nullable|string|max:50',
-            'status' => 'required|in:Active,Not Active',
+            'status' => 'required|in:Active,Inactive,Not Active',
         ]);
 
         $supplier = Supplier::create($validated);
 
-        return redirect()->route('suppliers.show', $supplier)
+        return redirect()->route('suppliers.index')
             ->with('success', "Muuzaji {$supplier->company} amesajiliwa kikamilifu.");
     }
 
@@ -58,27 +58,27 @@ class SupplierController extends Controller
 
     public function edit(Supplier $supplier)
     {
-        return view('suppliers.edit', compact('supplier'));
+        return redirect()->route('suppliers.index', ['edit_supplier_id' => $supplier->id]);
     }
 
     public function update(Request $request, Supplier $supplier)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'nullable|string|max:255',
             'company' => 'required|string|max:255',
             'company_description' => 'nullable|string',
             'address' => 'nullable|string|max:255',
             'account_number' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:50',
             'email' => 'nullable|email|max:255',
             'tin_number' => 'nullable|string|max:50',
-            'status' => 'required|in:Active,Not Active',
+            'status' => 'required|in:Active,Inactive,Not Active',
         ]);
 
         $supplier->update($validated);
 
-        return redirect()->route('suppliers.show', $supplier)
-            ->with('success', 'Taarifa za muuzaji zimesasishwa.');
+        return redirect()->route('suppliers.index')
+            ->with('success', "Taarifa za muuzaji {$supplier->company} zimesasishwa.");
     }
 
     public function destroy(Supplier $supplier)

@@ -35,12 +35,18 @@ class BorrowerController extends Controller
 
         $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
         $borrowers = $query->orderBy('full_name')->paginate($perPage)->withQueryString();
+        $allBorrowers = Borrower::where('status', 'Active')->orderBy('full_name')->get();
+        $editBorrower = $request->filled('edit_borrower_id')
+            ? Borrower::find($request->input('edit_borrower_id'))
+            : null;
 
         return view('borrowers.index', compact(
             'borrowers',
+            'allBorrowers',
             'isFiltered',
             'totalBorrowersCount',
-            'overallBorrowersCount'
+            'overallBorrowersCount',
+            'editBorrower'
         ));
     }
 
@@ -77,7 +83,7 @@ class BorrowerController extends Controller
 
     public function edit(Borrower $borrower)
     {
-        return view('borrowers.edit', compact('borrower'));
+        return redirect()->route('borrowers.index', ['edit_borrower_id' => $borrower->id]);
     }
 
     public function update(Request $request, Borrower $borrower)
@@ -96,8 +102,8 @@ class BorrowerController extends Controller
 
         $borrower->update($validated);
 
-        return redirect()->route('borrowers.show', $borrower)
-            ->with('success', 'Taarifa za mkopaji zimesasishwa.');
+        return redirect()->route('borrowers.index')
+            ->with('success', "Taarifa za mkopaji {$borrower->full_name} zimesasishwa kikamilifu.");
     }
 
     public function destroy(Borrower $borrower)

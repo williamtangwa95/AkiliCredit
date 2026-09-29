@@ -16,11 +16,11 @@
                 Hariri Ankara
             </a>
             @if($debt->remaining_amount > 0)
-                <a href="{{ route('supplier-payments.create', ['debt_id' => $debt->id]) }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Lipa Awamu</span>
-                </a>
+            <a href="{{ route('supplier-payments.create', ['debt_id' => $debt->id]) }}"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Lipa Awamu</span>
+            </a>
             @endif
         </div>
     </div>
@@ -67,13 +67,13 @@
 
             <div>
                 @if($debt->attachment_path)
-                    <a href="{{ asset('storage/' . $debt->attachment_path) }}" target="_blank"
-                       class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[rgb(0,102,254)] font-bold text-xs flex items-center justify-center gap-2 transition-colors border border-blue-200">
-                        <i data-lucide="paperclip" class="w-4 h-4"></i>
-                        <span>Fungua Ankara / PDF Document</span>
-                    </a>
+                <a href="{{ asset('storage/' . $debt->attachment_path) }}" target="_blank"
+                    class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[rgb(0,102,254)] font-bold text-xs flex items-center justify-center gap-2 transition-colors border border-blue-200">
+                    <i data-lucide="paperclip" class="w-4 h-4"></i>
+                    <span>Fungua Ankara / PDF Document</span>
+                </a>
                 @else
-                    <span class="text-slate-400 text-xs block text-center py-2 bg-slate-50 rounded-xl">Hakuna kiambatisho</span>
+                <span class="text-slate-400 text-xs block text-center py-2 bg-slate-50 rounded-xl">Hakuna kiambatisho</span>
                 @endif
             </div>
         </div>
@@ -97,27 +97,37 @@
                         <th class="px-5 py-3.5 text-right">Kiasi</th>
                         <th class="px-5 py-3.5 text-center">Hali</th>
                         <th class="px-5 py-3.5">Maelezo</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($debt->payments as $payment)
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="px-5 py-4 font-bold text-slate-900">{{ $payment->payer_name }}</td>
-                            <td class="px-5 py-4 font-medium text-slate-800">{{ $payment->payment_date->format('d/m/Y') }}</td>
-                            <td class="px-5 py-4 text-right font-black text-emerald-600 text-sm">TZS {{ number_format($payment->amount) }}</td>
-                            <td class="px-5 py-4 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    {{ $payment->check_status }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-4 text-slate-500 font-medium">{{ $payment->description ?: '-' }}</td>
-                        </tr>
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="px-5 py-4 font-bold text-slate-900">{{ $payment->payer_name }}</td>
+                        <td class="px-5 py-4 font-medium text-slate-800">{{ $payment->payment_date->format('d/m/Y') }}</td>
+                        <td class="px-5 py-4 text-right font-black text-emerald-600 text-sm">TZS {{ number_format($payment->amount) }}</td>
+                        <td class="px-5 py-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {{ $payment->check_status }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4 text-slate-500 font-medium">{{ $payment->description ?: '-' }}</td>
+                        <td class="px-5 py-4 text-right">
+                            <form method="POST" action="{{ route('supplier-payments.destroy', $payment) }}" onsubmit="return confirm('Je, una uhakika unataka kufuta malipo haya ya TZS {{ number_format($payment->amount) }}? Salio la deni litarejeshwa.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors border border-rose-200 cursor-pointer" title="Futa Malipo">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
-                                Bado hakuna malipo yaliyorekodiwa kwa ankara hii.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
+                            Bado hakuna malipo yaliyorekodiwa kwa ankara hii.
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

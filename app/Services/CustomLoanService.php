@@ -187,6 +187,88 @@ class CustomLoanService
     }
 
     /**
+     * Delete a payment and restore/recalculate loan balance and installment statuses.
+     */
+    public function deletePayment(LoanPayment $payment): void
+    {
+        DB::transaction(function () use ($payment) {
+            $loan = $payment->loan;
+
+            // Remove receipt file if stored
+            if ($payment->receipt_attachment_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($payment->receipt_attachment_path)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($payment->receipt_attachment_path);
+            }
+
+            // Delete payment record
+            $payment->delete();
+
+            // Recalculate full loan and installment states from remaining payments
+            $this->recalculateLoanState($loan);
+        });
+    }
+
+    /**
+     * Re-apply all remaining payments in order to rebuild correct installment amounts and loan totals.
+     */
+    public function recalculateLoanState(CustomLoan $loan): void
+    {
+        // 1. Reset all installments to initial unpaid state
+        foreach ($loan->installments as $installment) {
+            $installment->update([
+                'amount_paid' => 0.00,
+                'remaining_amount' => $installment->amount_due,
+                'status' => 'Pending',
+            ]);
+        }
+
+        // 2. Fetch remaining payments chronologically
+        $remainingPayments = $loan->payments()->orderBy('payment_date', 'asc')->orderBy('id', 'asc')->get();
+
+        // 3. Re-apply payments to installments
+        foreach ($remainingPayments as $payment) {
+            $unpaidAmount = (float) $payment->amount;
+
+            $installments = $loan->installments()->where('status', '!=', 'Paid')->orderBy('installment_number', 'asc')->get();
+
+            foreach ($installments as $installment) {
+                if ($unpaidAmount <= 0) {
+                    break;
+                }
+
+                $needed = (float) $installment->remaining_amount;
+                if ($needed <= 0) {
+                    continue;
+                }
+
+                if ($unpaidAmount >= $needed) {
+                    $installment->amount_paid += $needed;
+                    $installment->remaining_amount = 0;
+                    $installment->status = 'Paid';
+                    $installment->save();
+                    $unpaidAmount -= $needed;
+                } else {
+                    $installment->amount_paid += $unpaidAmount;
+                    $installment->remaining_amount -= $unpaidAmount;
+                    $installment->status = 'Partial';
+                    $installment->save();
+                    $unpaidAmount = 0;
+                }
+            }
+        }
+
+        // 4. Update loan totals
+        $totalPaid = (float) $loan->payments()->sum('amount');
+        $remainingBalance = max(0, (float) ($loan->total_payable_amount - $totalPaid));
+        $loanStatus = $remainingBalance <= 0 ? 'Completed' : 'Active';
+
+        $loan->update([
+            'total_paid_amount' => $totalPaid,
+            'remaining_balance' => $remainingBalance,
+            'status' => $loanStatus,
+        ]);
+    }
+
+    /**
      * Send payment receipt notifications to configured targets.
      */
     public function sendPaymentConfirmationNotification(CustomLoan $loan, LoanPayment $payment): void

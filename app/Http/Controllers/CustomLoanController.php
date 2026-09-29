@@ -48,8 +48,13 @@ class CustomLoanController extends Controller
         $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
         $loans = $query->paginate($perPage)->withQueryString();
 
+        $borrowers = Borrower::where('status', 'Active')->orderBy('full_name')->get();
+        $activeLoans = CustomLoan::with('borrower')->where('status', 'Active')->get();
+
         return view('custom_loans.index', compact(
             'loans',
+            'borrowers',
+            'activeLoans',
             'totalAmount',
             'paidAmount',
             'remainingBalance',
@@ -199,5 +204,19 @@ class CustomLoanController extends Controller
 
         $pdf = Pdf::loadView('reports.custom_loan_statement_pdf', compact('customLoan', 'company'));
         return $pdf->download('Loan-Statement-' . $customLoan->loan_code . '.pdf');
+    }
+
+    public function destroy(CustomLoan $customLoan)
+    {
+        $code = $customLoan->loan_code;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($customLoan) {
+            $customLoan->payments()->delete();
+            $customLoan->installments()->delete();
+            $customLoan->delete();
+        });
+
+        return redirect()->route('custom-loans.index')
+            ->with('success', "Mkopo {$code} umefutwa kikamilifu.");
     }
 }

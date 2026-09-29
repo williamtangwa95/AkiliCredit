@@ -7,30 +7,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Compiled Tailwind CSS via Vite -->
+    @vite(['resources/css/app.css'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            500: '#0066fe',
-                            600: '#0052cc',
-                        }
-                    },
-                    boxShadow: {
-                        'brand': '0 10px 25px -5px rgba(0, 102, 254, 0.3), 0 8px 10px -6px rgba(0, 102, 254, 0.2)',
-                    }
-                }
-            }
-        }
-    </script>
 </head>
 <body class="h-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-blue-50 via-white to-slate-100 font-sans text-slate-800 antialiased relative min-h-screen">
     
@@ -128,7 +109,11 @@
     </div>
 
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        });
     </script>
 </body>
 </html>

@@ -68,4 +68,16 @@ class LoanPaymentController extends Controller
 
         return $pdf->download("Receipt-{$loanPayment->receipt_number}.pdf");
     }
+
+    public function destroy(LoanPayment $loanPayment)
+    {
+        $amount = number_format($loanPayment->amount);
+        $receipt = $loanPayment->receipt_number;
+        $loan = $loanPayment->loan;
+
+        $this->loanService->deletePayment($loanPayment);
+
+        return redirect()->route('custom-loans.show', $loan)
+            ->with('success', "Malipo ya TZS {$amount} (Risiti #{$receipt}) yamefutwa. Deni limerejeshwa kikamilifu.");
+    }
 }

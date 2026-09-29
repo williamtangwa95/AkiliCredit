@@ -50,10 +50,12 @@ class SupplierDebtController extends Controller
         $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
         $debts = $query->paginate($perPage)->withQueryString();
         $suppliers = Supplier::orderBy('company')->get();
+        $activeSuppliers = Supplier::where('status', 'Active')->orderBy('company')->get();
 
         return view('supplier_debts.index', compact(
             'debts',
             'suppliers',
+            'activeSuppliers',
             'totalDebt',
             'totalRemain',
             'totalPaid',
@@ -66,11 +68,11 @@ class SupplierDebtController extends Controller
 
     public function create(Request $request)
     {
-        $supplierId = $request->input('supplier_id');
-        $selectedSupplier = $supplierId ? Supplier::find($supplierId) : null;
-        $suppliers = Supplier::where('status', 'Active')->orderBy('company')->get();
-
-        return view('supplier_debts.create', compact('suppliers', 'selectedSupplier'));
+        $params = ['open_modal' => 1];
+        if ($request->filled('supplier_id')) {
+            $params['supplier_id'] = $request->input('supplier_id');
+        }
+        return redirect()->route('supplier-debts.index', $params);
     }
 
     public function store(Request $request)
@@ -110,7 +112,7 @@ class SupplierDebtController extends Controller
             'user_id' => Auth::id(),
         ]);
 
-        return redirect()->route('supplier-debts.show', $debt)
+        return redirect()->route('supplier-debts.index')
             ->with('success', "Ankara ya deni #{$debt->invoice_number} imesajiliwa kikamilifu.");
     }
 
