@@ -56,6 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('reports/suppliers/pdf', [ReportController::class, 'generateSupplierReport'])->name('reports.supplier.pdf');
     Route::post('reports/lending/pdf', [ReportController::class, 'generateLendingReport'])->name('reports.lending.pdf');
+    Route::post('reports/suppliers/preview', [ReportController::class, 'previewSupplierReport'])->name('reports.supplier.preview');
+    Route::post('reports/lending/preview', [ReportController::class, 'previewLendingReport'])->name('reports.lending.preview');
 
     // 4. Company Settings & Users (Director Access)
     Route::resource('users', UserController::class)->except(['show']);
