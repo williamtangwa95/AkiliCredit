@@ -22,14 +22,24 @@ class CompanySetting extends Model
         'beem_secret_key',
         'beem_sender_name',
         'logo_path',
+        'require_min_group_members_for_loan',
+        'prevent_multiple_active_loans',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'require_min_group_members_for_loan' => 'boolean',
+            'prevent_multiple_active_loans' => 'boolean',
+        ];
+    }
 
     public static function current(): self
     {
         return static::firstOrCreate(
             ['id' => 1],
             [
-                'company_name' => 'DebtTrack Management',
+                'company_name' => 'AkiliCredit System',
                 'description' => 'Debt and Lending Control System',
                 'beem_sender_name' => 'INFO',
             ]

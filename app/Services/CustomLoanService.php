@@ -48,8 +48,14 @@ class CustomLoanService
             $loan = CustomLoan::create([
                 'loan_code' => $this->generateLoanCode(),
                 'borrower_id' => $data['borrower_id'],
+                'guarantor_borrower_id' => $data['guarantor_borrower_id'] ?? null,
                 'user_id' => $userId,
                 'principal_amount' => $principal,
+                'interest_rate' => (float) ($data['interest_rate'] ?? 20.00),
+                'application_fee' => (float) ($data['application_fee'] ?? round($principal * 0.05, 2)),
+                'application_fee_paid' => (bool) ($data['application_fee_paid'] ?? true),
+                'application_fee_payment_method' => $data['application_fee_payment_method'] ?? 'Cash',
+                'application_fee_paid_at' => $data['application_fee_paid_at'] ?? now(),
                 'total_payable_amount' => $totalPayable,
                 'total_paid_amount' => 0.00,
                 'remaining_balance' => $totalPayable,
@@ -63,7 +69,14 @@ class CustomLoanService
                 'send_email_reminders' => $data['send_email_reminders'] ?? true,
                 'status' => 'Active',
                 'purpose_description' => $data['purpose_description'] ?? null,
+                'collateral_description' => $data['collateral_description'] ?? null,
                 'contract_attachment_path' => $data['contract_attachment_path'] ?? null,
+                'loan_application_form_pdf' => $data['loan_application_form_pdf'] ?? null,
+                'guarantor_name' => $data['guarantor_name'] ?? null,
+                'guarantor_phone' => $data['guarantor_phone'] ?? null,
+                'guarantor_id_number' => $data['guarantor_id_number'] ?? null,
+                'guarantor_collateral' => $data['guarantor_collateral'] ?? null,
+                'guarantor_attachment_pdf' => $data['guarantor_attachment_pdf'] ?? null,
             ]);
 
             // Generate Installment Schedule

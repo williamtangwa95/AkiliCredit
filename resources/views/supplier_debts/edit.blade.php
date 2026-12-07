@@ -1,7 +1,7 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', "Hariri Ankara #{$debt->invoice_number}")
-@section('header_title', "Hariri Ankara ya Muuzaji")
+@section('header_title', "Hariri Ankara ya Mdai")
 @section('header_subtitle', "Badilisha nambari ya ankara, tarehe au maelezo")
 
 @section('content')
@@ -21,7 +21,7 @@
             <!-- Supplier -->
             <div class="space-y-1.5">
                 <label for="supplier_id" class="block text-xs font-bold text-slate-700">Muuza Huduma / Bidhaa (Supplier) <span class="text-rose-500">*</span></label>
-                <select name="supplier_id" id="supplier_id" required placeholder="Tafuta Muuzaji (Kampuni, Jina, Simu)..."
+                <select name="supplier_id" id="supplier_id" required placeholder="Tafuta Mdai (Kampuni, Jina, Simu)..."
                         class="searchable-select w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
                     @foreach($suppliers as $supplier)
                         <option value="{{ $supplier->id }}" {{ old('supplier_id', $debt->supplier_id) == $supplier->id ? 'selected' : '' }}>
@@ -34,8 +34,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Invoice Number -->
                 <div class="space-y-1.5">
-                    <label for="invoice_number" class="block text-xs font-bold text-slate-700">Nambari ya Ankara / Risiti <span class="text-rose-500">*</span></label>
-                    <input type="text" name="invoice_number" id="invoice_number" value="{{ old('invoice_number', $debt->invoice_number) }}" required
+                    <label for="invoice_number" class="block text-xs font-bold text-slate-700">Nambari ya Ankara / Risiti <span class="text-slate-400 font-normal">(Hiari)</span></label>
+                    <input type="text" name="invoice_number" id="invoice_number" value="{{ old('invoice_number', $debt->invoice_number) }}"
                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
                 </div>
 
@@ -59,25 +59,11 @@
                     <input type="date" name="deadline_date" id="deadline_date" value="{{ old('deadline_date', $debt->deadline_date->format('Y-m-d')) }}" required
                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
                 </div>
-
-                <!-- Cargo Transporter -->
-                <div class="space-y-1.5">
-                    <label for="cargo_transporter" class="block text-xs font-bold text-slate-700">Msafirishaji wa Mzigo</label>
-                    <input type="text" name="cargo_transporter" id="cargo_transporter" value="{{ old('cargo_transporter', $debt->cargo_transporter) }}"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                </div>
-
-                <!-- Cargo Receiver -->
-                <div class="space-y-1.5">
-                    <label for="cargo_receiver" class="block text-xs font-bold text-slate-700">Mpokeaji wa Mzigo</label>
-                    <input type="text" name="cargo_receiver" id="cargo_receiver" value="{{ old('cargo_receiver', $debt->cargo_receiver) }}"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                </div>
             </div>
 
             <!-- Description -->
             <div class="space-y-1.5">
-                <label for="description" class="block text-xs font-bold text-slate-700">Maelezo ya Ankara</label>
+                <label for="description" class="block text-xs font-bold text-slate-700">Maelezo ya malipo</label>
                 <textarea name="description" id="description" rows="3"
                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">{{ old('description', $debt->description) }}</textarea>
             </div>

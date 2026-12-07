@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('Log In') }} - DebtTrack & Lending Control</title>
+    <title>{{ __('Log In') }} - AkiliCredit System</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,28 +17,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="h-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-blue-50 via-white to-slate-100 font-sans text-slate-800 antialiased relative min-h-screen">
-    
-    <!-- Top Floating Language Switcher -->
-    <div class="absolute top-4 sm:top-6 right-4 sm:right-6">
-        <div class="inline-flex p-1 bg-white border border-slate-200/90 rounded-2xl shadow-sm">
-            <a href="{{ route('lang.switch', 'sw') }}" 
-               class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ app()->getLocale() === 'sw' ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:text-[rgb(0,102,254)]' }}">
-                <span>🇹🇿</span>
-                <span>Swahili</span>
-            </a>
-            <a href="{{ route('lang.switch', 'en') }}" 
-               class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ app()->getLocale() === 'en' ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:text-[rgb(0,102,254)]' }}">
-                <span>🇺🇸</span>
-                <span>English</span>
-            </a>
-        </div>
-    </div>
 
     <div class="w-full max-w-md space-y-6">
         <!-- Logo & Branding -->
         <div class="text-center space-y-2.5">
             <div class="inline-flex h-20 w-20 rounded-3xl bg-white border border-blue-100 p-2 items-center justify-center shadow-brand overflow-hidden">
-                <img src="{{ asset('images/logo.png') }}" alt="DebtTrack Logo" class="h-full w-full object-contain rounded-2xl">
+                <img src="{{ asset('images/logo.png') }}" alt="AkiliCredit System Logo" class="h-full w-full object-contain rounded-2xl">
             </div>
             <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">{{ __('DebtTrack & Lending System') }}</h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium">{{ __('Enter your credentials to access your dashboard') }}</p>
@@ -104,7 +91,7 @@
         </div>
 
         <div class="text-center text-xs text-slate-400 font-medium">
-            &copy; {{ date('Y') }} DebtTrack & Lending Control System.
+            &copy; {{ date('Y') }} AkiliCredit System.
         </div>
     </div>
 

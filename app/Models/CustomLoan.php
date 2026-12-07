@@ -15,8 +15,14 @@ class CustomLoan extends Model
     protected $fillable = [
         'loan_code',
         'borrower_id',
+        'guarantor_borrower_id',
         'user_id',
         'principal_amount',
+        'interest_rate',
+        'application_fee',
+        'application_fee_paid',
+        'application_fee_payment_method',
+        'application_fee_paid_at',
         'total_payable_amount',
         'total_paid_amount',
         'remaining_balance',
@@ -30,7 +36,14 @@ class CustomLoan extends Model
         'send_email_reminders',
         'status', // 'Active', 'Completed', 'Overdue', 'Defaulted'
         'purpose_description',
+        'collateral_description',
         'contract_attachment_path',
+        'loan_application_form_pdf',
+        'guarantor_name',
+        'guarantor_phone',
+        'guarantor_id_number',
+        'guarantor_collateral',
+        'guarantor_attachment_pdf',
     ];
 
     protected function casts(): array
@@ -39,6 +52,10 @@ class CustomLoan extends Model
             'start_date' => 'date',
             'maturity_date' => 'date',
             'principal_amount' => 'decimal:2',
+            'interest_rate' => 'decimal:2',
+            'application_fee' => 'decimal:2',
+            'application_fee_paid' => 'boolean',
+            'application_fee_paid_at' => 'datetime',
             'total_payable_amount' => 'decimal:2',
             'total_paid_amount' => 'decimal:2',
             'remaining_balance' => 'decimal:2',
@@ -51,6 +68,11 @@ class CustomLoan extends Model
     public function borrower(): BelongsTo
     {
         return $this->belongsTo(Borrower::class, 'borrower_id');
+    }
+
+    public function guarantorBorrower(): BelongsTo
+    {
+        return $this->belongsTo(Borrower::class, 'guarantor_borrower_id');
     }
 
     public function user(): BelongsTo

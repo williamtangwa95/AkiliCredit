@@ -26,12 +26,23 @@
 </head>
 <body>
     <div class="header">
-        <div class="company-name">{{ $company->company_name }}</div>
+        <div class="company-name">{{ $businessName ?? $company->company_name }}</div>
         <div class="company-info">
             {{ $company->description }} | Simu: {{ $company->phone }} | Email: {{ $company->email }} | {{ $company->address }}
         </div>
-        <div class="report-title">Ripoti ya Mikopo ya Wateja na Makusanyo (Custom Lending Statement)</div>
-        <div style="font-size: 9px; color: #64748b;">Tarehe ya Uzalishaji: {{ date('d/m/Y H:i') }}</div>
+        <div class="report-title">
+            Ripoti ya Mikopo, Vikundi na Makusanyo
+            @if(!empty($selectedGroup))
+                - Kikundi: {{ $selectedGroup->name }}
+            @endif
+        </div>
+        <div style="font-size: 9px; color: #64748b;">
+            @if(!empty($startDate) && !empty($endDate))
+                Kipindi: {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }} |
+            @endif
+            Hali: {{ !empty($status) && $status !== 'all' ? $status : 'Yote' }} |
+            Tarehe ya Uzalishaji: {{ date('d/m/Y H:i') }}
+        </div>
     </div>
 
     <!-- Summary Box -->
@@ -41,6 +52,7 @@
                 <td><strong>Jumla Iliyokopeshwa:</strong> TZS {{ number_format($totalDisbursed) }}</td>
                 <td><strong>Jumla Iliyokusanywa:</strong> <span style="color: #16a34a; font-weight: bold;">TZS {{ number_format($totalCollected) }}</span></td>
                 <td><strong>Salio Linalodaiwa:</strong> <span style="color: #d97706; font-weight: bold;">TZS {{ number_format($totalOutstanding) }}</span></td>
+                <td><strong>Ada za Fomu:</strong> <span style="color: #0284c7; font-weight: bold;">TZS {{ number_format($totalApplicationFees ?? 0) }}</span></td>
             </tr>
         </table>
     </div>
@@ -50,12 +62,13 @@
         <thead>
             <tr>
                 <th>SN</th>
-                <th>Namba ya Mkopo</th>
+                <th>Mkopo #</th>
+                <th>Kikundi</th>
                 <th>Mkopaji</th>
-                <th>Simu</th>
-                <th>Muda wa Mkopo</th>
-                <th>Awamu</th>
-                <th class="text-right">Kiasi</th>
+                <th>Mdhamini</th>
+                <th>Muda & Awamu</th>
+                <th class="text-right">Ada</th>
+                <th class="text-right">Kiasi (Riba)</th>
                 <th class="text-right">Kilicholipwa</th>
                 <th class="text-right">Salio</th>
                 <th class="text-center">Hali</th>
@@ -66,11 +79,12 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td><strong>{{ $loan->loan_code }}</strong></td>
-                    <td>{{ $loan->borrower->full_name }}</td>
-                    <td>{{ $loan->borrower->phone_number }}</td>
-                    <td>{{ $loan->start_date->format('d/m/Y') }} - {{ $loan->maturity_date->format('d/m/Y') }}</td>
-                    <td>{{ $loan->total_installments }} ({{ $loan->installment_frequency }})</td>
-                    <td class="text-right">TZS {{ number_format($loan->total_payable_amount) }}</td>
+                    <td>{{ $loan->borrower?->group?->name ?: '-' }}</td>
+                    <td>{{ $loan->borrower?->full_name ?: '-' }}<br><span style="color:#64748b;font-size:8px;">{{ $loan->borrower?->phone_number }}</span></td>
+                    <td>{{ $loan->guarantor_name ?: ($loan->guarantorBorrower?->full_name ?: '-') }}</td>
+                    <td>{{ $loan->total_installments }} ({{ $loan->installment_frequency }})<br><span style="color:#64748b;font-size:8px;">{{ $loan->start_date->format('d/m/Y') }} - {{ $loan->maturity_date->format('d/m/Y') }}</span></td>
+                    <td class="text-right">TZS {{ number_format($loan->application_fee ?? 0) }}</td>
+                    <td class="text-right">TZS {{ number_format($loan->total_payable_amount) }}<br><span style="color:#64748b;font-size:8px;">({{ number_format($loan->interest_rate ?? 20, 0) }}%)</span></td>
                     <td class="text-right" style="color: #16a34a; font-weight: bold;">TZS {{ number_format($loan->total_paid_amount) }}</td>
                     <td class="text-right" style="color: #d97706; font-weight: bold;">TZS {{ number_format($loan->remaining_balance) }}</td>
                     <td class="text-center">
@@ -84,7 +98,7 @@
     </table>
 
     <div class="footer">
-        Ripoti hii imezalishwa na mfumo wa DebtTrack & Lending Control System tarehe {{ date('d/m/Y H:i:s') }}.
+        Ripoti hii imezalishwa na mfumo wa AkiliCredit System tarehe {{ date('d/m/Y H:i:s') }}.
     </div>
 </body>
 </html>

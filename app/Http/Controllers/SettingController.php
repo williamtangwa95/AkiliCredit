@@ -42,6 +42,32 @@ class SettingController extends Controller
         return back()->with('success', 'Mipangilio ya kampuni na SMS zimesasishwa kikamilifu.');
     }
 
+    public function toggleGroupMinMembers()
+    {
+        $setting = CompanySetting::current();
+        $newState = ! (bool) $setting->require_min_group_members_for_loan;
+        $setting->update(['require_min_group_members_for_loan' => $newState]);
+
+        $statusLabel = $newState
+            ? 'Sheria ya kikundi kuwa na angalau wanachama 5 ili kupata mkopo IMEWASHWA (Enabled).'
+            : 'Sheria ya kikundi kuwa na angalau wanachama 5 ili kupata mkopo IMEZIMWA (Disabled).';
+
+        return back()->with('success', $statusLabel);
+    }
+
+    public function togglePreventMultipleLoans()
+    {
+        $setting = CompanySetting::current();
+        $newState = ! (bool) $setting->prevent_multiple_active_loans;
+        $setting->update(['prevent_multiple_active_loans' => $newState]);
+
+        $statusLabel = $newState
+            ? 'Sheria ya kuzuia mkopaji mwenye deni kuchukua mkopo mwingine IMEWASHWA (Enabled).'
+            : 'Sheria ya kuzuia mkopaji mwenye deni kuchukua mkopo mwingine IMEZIMWA (Disabled).';
+
+        return back()->with('success', $statusLabel);
+    }
+
     public function testSms(Request $request, BeemSmsService $smsService)
     {
         $request->validate([

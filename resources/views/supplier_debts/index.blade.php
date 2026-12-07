@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', __('Supplier Debts'))
 @section('header_title', __('Accounts Payable'))
@@ -26,15 +26,15 @@
     <!-- Summary Cards (Filtered & Actual Amount) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- 1. Total Debt Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('Total Amount') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)] shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)] shadow-xs">
                     <i data-lucide="receipt" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-slate-900 tracking-tight">TZS {{ number_format($totalDebt) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-slate-900 tracking-tight">TZS {{ number_format($totalDebt) }}</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 @if($isFiltered)
@@ -50,15 +50,15 @@
         </div>
 
         <!-- 2. Paid Amount Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('Amount Paid') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs">
                     <i data-lucide="badge-check" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-emerald-600 tracking-tight">TZS {{ number_format($totalPaid) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-emerald-600 tracking-tight">TZS {{ number_format($totalPaid) }}</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 @if($isFiltered)
@@ -77,15 +77,15 @@
         </div>
 
         <!-- 3. Remaining Balance Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('Remaining Balance') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shadow-xs">
                     <i data-lucide="clock" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-rose-600 tracking-tight">TZS {{ number_format($totalRemain) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-rose-600 tracking-tight">TZS {{ number_format($totalRemain) }}</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 @if($isFiltered)
@@ -211,11 +211,21 @@
                                 <a href="{{ route('supplier-debts.show', $debt) }}" class="inline-flex p-1.5 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-blue-100 transition-colors" title="{{ __('View') }}">
                                     <i data-lucide="eye" class="w-4 h-4"></i>
                                 </a>
+                                <a href="{{ route('supplier-debts.edit', $debt) }}" class="inline-flex p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors" title="{{ __('Edit') }}">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </a>
                                 @if(!$debt->isSettled())
                                     <a href="{{ route('supplier-payments.create', ['debt_id' => $debt->id]) }}" class="inline-flex p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors" title="{{ __('Receive Payment') }}">
                                         <i data-lucide="credit-card" class="w-4 h-4"></i>
                                     </a>
                                 @endif
+                                <form method="POST" action="{{ route('supplier-debts.destroy', $debt) }}" class="inline-block" onsubmit="return confirm('Una uhakika unataka kufuta ankara hii?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="inline-flex p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer" title="{{ __('Delete') ?? 'Futa' }}">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
@@ -281,7 +291,7 @@
             <!-- Modal Header -->
             <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white rounded-t-3xl">
                 <div class="flex items-center gap-3">
-                    <div class="h-9 w-9 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)]">
+                    <div class="h-7 w-7 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)]">
                         <i data-lucide="file-plus" class="w-5 h-5"></i>
                     </div>
                     <div>
@@ -316,9 +326,9 @@
                             Muuza Huduma / Bidhaa (Supplier) <span class="text-rose-500">*</span>
                         </label>
                         <select name="supplier_id" id="modal_supplier_id" required
-                                placeholder="Tafuta Muuzaji (Kampuni, Jina, Simu)..."
+                                placeholder="Tafuta Mdai (Kampuni, Jina, Simu)..."
                                 class="searchable-select w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium {{ $errors->has('supplier_id') ? 'border-rose-400' : '' }}">
-                            <option value="">-- Tafuta Muuzaji (Kampuni, Jina, Simu) --</option>
+                            <option value="">-- Tafuta Mdai (Kampuni, Jina, Simu) --</option>
                             @foreach($activeSuppliers as $supplier)
                                 <option value="{{ $supplier->id }}" {{ (old('supplier_id', request('supplier_id')) == $supplier->id) ? 'selected' : '' }}>
                                     {{ $supplier->company }} ({{ $supplier->phone }})
@@ -332,10 +342,10 @@
                         <!-- Invoice Number -->
                         <div class="space-y-1.5">
                             <label for="modal_invoice_number" class="block text-xs font-bold text-slate-700">
-                                Nambari ya Ankara / Risiti <span class="text-rose-500">*</span>
+                                Nambari ya Ankara / Risiti <span class="text-slate-400 font-normal">(Hiari)</span>
                             </label>
                             <input type="text" name="invoice_number" id="modal_invoice_number"
-                                   value="{{ old('invoice_number') }}" required
+                                   value="{{ old('invoice_number') }}"
                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium {{ $errors->has('invoice_number') ? 'border-rose-400' : '' }}"
                                    placeholder="Mfano: INV-2026-089">
                             @error('invoice_number') <p class="text-rose-500 text-[11px] font-semibold mt-0.5">{{ $message }}</p> @enderror
@@ -374,34 +384,12 @@
                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium {{ $errors->has('deadline_date') ? 'border-rose-400' : '' }}">
                             @error('deadline_date') <p class="text-rose-500 text-[11px] font-semibold mt-0.5">{{ $message }}</p> @enderror
                         </div>
-
-                        <!-- Cargo Transporter -->
-                        <div class="space-y-1.5">
-                            <label for="modal_cargo_transporter" class="block text-xs font-bold text-slate-700">
-                                Msafirishaji wa Mzigo (Transporter)
-                            </label>
-                            <input type="text" name="cargo_transporter" id="modal_cargo_transporter"
-                                   value="{{ old('cargo_transporter') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium"
-                                   placeholder="Mfano: Simba Logistics">
-                        </div>
-
-                        <!-- Cargo Receiver -->
-                        <div class="space-y-1.5">
-                            <label for="modal_cargo_receiver" class="block text-xs font-bold text-slate-700">
-                                Mpokeaji wa Mzigo (Receiver)
-                            </label>
-                            <input type="text" name="cargo_receiver" id="modal_cargo_receiver"
-                                   value="{{ old('cargo_receiver') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium"
-                                   placeholder="Mfano: William Tangwa">
-                        </div>
                     </div>
 
                     <!-- Description -->
                     <div class="space-y-1.5">
                         <label for="modal_description" class="block text-xs font-bold text-slate-700">
-                            Maelezo ya Ankara / Bidhaa Zilizopokelewa
+                            Maelezo ya malipo
                         </label>
                         <textarea name="description" id="modal_description" rows="3"
                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium"

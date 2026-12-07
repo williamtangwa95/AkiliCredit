@@ -18,17 +18,62 @@ class DatabaseSeeder extends Seeder
         CompanySetting::updateOrCreate(
             ['id' => 1],
             [
-                'company_name' => 'DebtTrack Management',
+                'company_name' => 'AkiliCredit System',
                 'registration_number' => 'TZ-BRELA-2026-88912',
                 'phone' => '+255 712 345 678',
-                'email' => 'info@debttrack.co.tz',
+                'email' => 'info@akilicredit.co.tz',
                 'address' => 'Morogoro Mjini, Tanzania',
-                'description' => 'Supplier Debt & Customer Lending Management System',
+                'description' => 'Creditor & Lending Management System',
                 'notification_receiver_email' => 'williamtangwa95@gmail.com',
                 'notification_receiver_phone' => '0712345678',
-                'beem_sender_name' => 'DEBTTRACK',
+                'beem_sender_name' => 'AKILICREDIT',
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'superadmin@debttrack.co.tz'],
+            [
+                'name' => 'System Super Admin',
+                'first_name' => 'System',
+                'last_name' => 'Admin',
+                'gender' => 'male',
+                'password' => Hash::make('password123'),
+                'role' => 'super_admin',
+                'position' => 'Super Admin',
+                'status' => 'Active',
+                'phone' => '0712000001',
+            ]
+        );
+
+        $owner = User::updateOrCreate(
+            ['email' => 'owner@debttrack.co.tz'],
+            [
+                'name' => 'Amina Hassan',
+                'first_name' => 'Amina',
+                'last_name' => 'Hassan',
+                'gender' => 'female',
+                'password' => Hash::make('password123'),
+                'role' => 'owner',
+                'position' => 'Business Owner',
+                'status' => 'Active',
+                'phone' => '0712000002',
+                'nida_number' => '19920515-12345-00001-10',
+            ]
+        );
+
+        $business = \App\Models\Business::updateOrCreate(
+            ['name' => 'AkiliCredit System'],
+            [
+                'registration_number' => 'TZ-BRELA-2026-88912',
+                'phone' => '+255 712 345 678',
+                'email' => 'info@akilicredit.co.tz',
+                'address' => 'Morogoro Mjini, Tanzania',
+                'status' => 'active',
+                'owner_id' => $owner->id,
+            ]
+        );
+
+        $owner->update(['business_id' => $business->id]);
 
         // 2. Default System Users (Director & Finance Officer)
         User::updateOrCreate(

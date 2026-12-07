@@ -1,8 +1,8 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', __('Payment History'))
 @section('header_title', __('Payment History'))
-@section('header_subtitle', 'Orodha kamili ya malipo yote yaliyofanyika kwa ankara za wauzaji')
+@section('header_subtitle', 'Orodha kamili ya malipo yote yaliyofanyika kwa ankara za wadai (creditors)')
 
 @section('content')
 <div class="space-y-6" x-data="supplierPaymentModalData()">
@@ -25,15 +25,15 @@
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- 1. Total Paid Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('Total Payments') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs">
                     <i data-lucide="badge-check" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-emerald-600 tracking-tight">TZS {{ number_format($filteredTotalPayments) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-emerald-600 tracking-tight">TZS {{ number_format($filteredTotalPayments) }}</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 @if($isFiltered)
@@ -49,15 +49,15 @@
         </div>
 
         <!-- 2. Monthly Payments Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('This Month') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)] shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)] shadow-xs">
                     <i data-lucide="calendar" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-slate-900 tracking-tight">TZS {{ number_format($thisMonthPayments) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-slate-900 tracking-tight">TZS {{ number_format($thisMonthPayments) }}</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 <span class="text-slate-500 font-medium">Malipo ya {{ date('F Y') }}</span>
@@ -66,15 +66,15 @@
         </div>
 
         <!-- 3. Transactions Count Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ __('Transactions') }}</span>
-                <div class="h-9 w-9 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+                <div class="h-7 w-7 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
                     <i data-lucide="receipt" class="w-4 h-4"></i>
                 </div>
             </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-slate-900 tracking-tight">{{ number_format($payments->total()) }}</span>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-lg font-black text-slate-900 tracking-tight">{{ number_format($payments->total()) }}</span>
                 <span class="text-xs font-bold text-slate-400">Miamala</span>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
@@ -89,7 +89,7 @@
         <form method="GET" action="{{ route('supplier-payments.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <div class="relative flex items-center">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Tafuta mlipaji, ankara, muuzaji..."
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Tafuta mlipaji, ankara, mdai..."
                     class="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
             </div>
 
@@ -122,7 +122,7 @@
                 <thead class="uppercase bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-bold">
                     <tr>
                         <th class="px-5 py-3.5">Mlipaji</th>
-                        <th class="px-5 py-3.5">Ankara & Muuzaji</th>
+                        <th class="px-5 py-3.5">Ankara & Mdai</th>
                         <th class="px-5 py-3.5">Tarehe ya Malipo</th>
                         <th class="px-5 py-3.5 text-right">Kiasi Kilicholipwa</th>
                         <th class="px-5 py-3.5 text-center">Hali ya Malipo</th>
@@ -207,7 +207,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-black text-slate-900">Rekodi Malipo ya Ankara</h3>
-                        <p class="text-xs text-slate-500 font-medium">Lipa deni lote au awamu ya deni la muuzaji</p>
+                        <p class="text-xs text-slate-500 font-medium">Lipa deni lote au awamu ya deni la mdai</p>
                     </div>
                 </div>
                 <button
@@ -235,7 +235,7 @@
                         </label>
                         <select name="debt_id" id="modal_debt_id" x-model="selectedDebtId" required
                             class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium {{ $errors->has('debt_id') ? 'border-rose-400' : '' }}">
-                            <option value="">-- Tafuta Ankara (Namba, Muuzaji, Salio) --</option>
+                            <option value="">-- Tafuta Ankara (Namba, Mdai, Salio) --</option>
                             @foreach($unpaidDebts as $debt)
                             <option value="{{ $debt->id }}" {{ (old('debt_id', request('debt_id', $selectedDebt?->id ?? '')) == $debt->id) ? 'selected' : '' }}>
                                 {{ $debt->invoice_number }} - {{ $debt->supplier->company }} (Salio: TZS {{ number_format($debt->remaining_amount) }})
@@ -248,7 +248,7 @@
                     <!-- Debt Balance Details Box -->
                     <div x-show="currentDebt" x-cloak class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs space-y-1.5 transition-all">
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-500 font-medium">Muuzaji:</span>
+                            <span class="text-slate-500 font-medium">Mdai:</span>
                             <strong class="text-slate-900 font-bold" x-text="currentDebt?.supplier?.company"></strong>
                         </div>
                         <div class="flex justify-between items-center pt-1 border-t border-blue-100">
@@ -326,7 +326,7 @@
                             id="btn-submit-payment"
                             class="px-6 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all flex items-center gap-2">
                             <i data-lucide="check-circle" class="w-4 h-4"></i>
-                            <span>Hifadhi Malipo ya Muuzaji</span>
+                            <span>Hifadhi Malipo ya Mdai</span>
                         </button>
                     </div>
                 </form>

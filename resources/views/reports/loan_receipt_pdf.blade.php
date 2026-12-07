@@ -19,9 +19,18 @@
 </head>
 <body>
     <div class="receipt-card">
+        @php
+            $business = $payment->loan->borrower?->business;
+            $headerTitle = $business?->name ?: ($company->company_name === 'DebtTrack Management' ? 'AkiliCredit System' : $company->company_name);
+            $headerPhone = $business?->phone ?: $company->phone;
+            $headerEmail = $business?->email ?: $company->email;
+            $headerDesc = $company->description === 'Supplier Debt & Customer Lending Management System'
+                ? 'Creditor & Lending Management System'
+                : $company->description;
+        @endphp
         <div class="header">
-            <div class="company-name">{{ $company->company_name }}</div>
-            <div class="company-info">{{ $company->description }} | Simu: {{ $company->phone }} | Email: {{ $company->email }}</div>
+            <div class="company-name">{{ $headerTitle }}</div>
+            <div class="company-info">{{ $headerDesc }} | Simu: {{ $headerPhone }} | Email: {{ $headerEmail }}</div>
             <div class="receipt-title">RISITI YA MALIPO YA MKOPO (PAYMENT RECEIPT)</div>
             <div style="font-size: 10px; color: #64748b; margin-top: 3px;">
                 Namba ya Risiti: <strong>{{ $payment->receipt_number }}</strong> | Tarehe: {{ $payment->payment_date->format('d/m/Y') }}

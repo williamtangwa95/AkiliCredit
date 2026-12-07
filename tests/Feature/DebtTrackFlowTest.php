@@ -18,7 +18,7 @@ class DebtTrackFlowTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('DebtTrack');
+        $response->assertSee('AkiliCredit System');
     }
 
     public function test_user_can_login_and_view_dashboard(): void
@@ -30,7 +30,7 @@ class DebtTrackFlowTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard');
         $response->assertStatus(200);
-        $response->assertSee('DebtTrack');
+        $response->assertSee('AkiliCredit System');
     }
 
     public function test_custom_loans_list_and_create_page(): void
@@ -67,7 +67,7 @@ class DebtTrackFlowTest extends TestCase
             'remaining_amount' => 500000,
         ]);
 
-        $response = $this->actingAs($user)->get('/supplier-debts');
+        $response = $this->actingAs($user)->get('/creditors-debts');
         $response->assertStatus(200);
         $response->assertSee('INV-001');
     }
@@ -118,7 +118,7 @@ class DebtTrackFlowTest extends TestCase
             'status' => 'Active',
         ]);
 
-        $response = $this->actingAs($user)->post('/supplier-debts', [
+        $response = $this->actingAs($user)->post('/creditors-debts', [
             'supplier_id' => $supplier->id,
             'invoice_number' => 'INV-999',
             'total_amount' => '2,500,000',

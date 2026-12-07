@@ -124,6 +124,70 @@
                     </button>
                 </form>
             </div>
+
+            <!-- Sheria ya Kikundi (Angalau Wanachama 5 kwa Mkopo) -->
+            <div class="rounded-3xl bg-white border border-slate-200/90 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-[rgb(0,102,254)]"></i>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Sheria ya Kikundi</h4>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $setting->require_min_group_members_for_loan ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                        {{ $setting->require_min_group_members_for_loan ? 'Enabled' : 'Disabled' }}
+                    </span>
+                </div>
+
+                <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                    Washa au zima sharti la kikundi kuwa na <strong>angalau wanachama 5</strong> kabla mwanachama hajapewa mkopo.
+                </p>
+
+                <form method="POST" action="{{ route('settings.toggle-group-min-members') }}">
+                    @csrf
+                    @if($setting->require_min_group_members_for_loan)
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="toggle-right" class="w-4 h-4"></i>
+                            <span>Zima Sheria (Disable)</span>
+                        </button>
+                    @else
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="toggle-left" class="w-4 h-4"></i>
+                            <span>Washa Sheria (Enable)</span>
+                        </button>
+                    @endif
+                </form>
+            </div>
+
+            <!-- Sheria ya Kuzuia Mikopo Mingi (Mkopo Mmoja kwa Wakati) -->
+            <div class="rounded-3xl bg-white border border-slate-200/90 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Sheria ya Mkopo Mwingine</h4>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $setting->prevent_multiple_active_loans ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                        {{ $setting->prevent_multiple_active_loans ? 'Enabled' : 'Disabled' }}
+                    </span>
+                </div>
+
+                <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                    Washa au zima sharti la kuzuia mkopaji ambaye <strong>bado ana mkopo</strong> kuchukua mkopo mwingine kabla hajamaliza deni lililopo.
+                </p>
+
+                <form method="POST" action="{{ route('settings.toggle-prevent-multiple-loans') }}">
+                    @csrf
+                    @if($setting->prevent_multiple_active_loans)
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="toggle-right" class="w-4 h-4"></i>
+                            <span>Zima Sheria (Disable)</span>
+                        </button>
+                    @else
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="toggle-left" class="w-4 h-4"></i>
+                            <span>Washa Sheria (Enable)</span>
+                        </button>
+                    @endif
+                </form>
+            </div>
         </div>
     </div>
 </div>

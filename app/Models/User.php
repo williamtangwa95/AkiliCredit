@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -13,9 +14,14 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
+        'gender',
         'email',
         'phone',
+        'nida_number',
         'role',
+        'business_id',
         'position',
         'status',
         'avatar_path',
@@ -35,6 +41,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
     public function isDirector(): bool
     {
         return $this->role === 'director';
@@ -48,6 +64,11 @@ class User extends Authenticatable
     public function isLoanOfficer(): bool
     {
         return $this->role === 'loan_officer';
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
     }
 
     public function debts(): HasMany

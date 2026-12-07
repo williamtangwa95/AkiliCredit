@@ -25,7 +25,7 @@ class SupplierPaymentController extends Controller
             });
         }
 
-        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100, 500]) ? (int) $request->input('per_page') : 500;
         $payments = $query->paginate($perPage)->withQueryString();
 
         $overallTotalPayments = SupplierPayment::sum('amount');

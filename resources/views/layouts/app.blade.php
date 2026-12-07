@@ -5,7 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'DebtTrack') }} - @yield('title', __('Lending & Debts'))</title>
+    <title>{{ config('app.name', 'AkiliCredit System') }} - @yield('title', __('Lending & Debts'))</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
 
     <!-- Google Fonts Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +26,9 @@
     <!-- Tom Select (Fast Searchable & Filterable Selects) -->
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
         [x-cloak] {
@@ -81,9 +87,33 @@
         }
 
         .ts-wrapper {
-            position: relative;
-            width: 100%;
-            height: 40px !important;
+            position: relative !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 40px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+
+        .ts-wrapper .clear-button {
+            position: absolute !important;
+            right: 2.15rem !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            color: #94a3b8 !important;
+            font-size: 1rem !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            padding: 2px 4px !important;
+            z-index: 10 !important;
+        }
+
+        .ts-wrapper .clear-button:hover {
+            color: #ef4444 !important;
         }
 
         .ts-wrapper .ts-control {
@@ -91,8 +121,8 @@
             border: 1px solid #e2e8f0 !important;
             background-color: #f8fafc !important;
             padding: 0 1rem !important;
-            padding-left: 2.25rem !important;
-            padding-right: 2.25rem !important;
+            padding-left: 2.35rem !important;
+            padding-right: 3.5rem !important;
             font-size: 0.75rem !important;
             color: #0f172a !important;
             font-weight: 500 !important;
@@ -237,10 +267,10 @@
             <div class="flex h-20 items-center justify-between px-6 border-b border-slate-100 bg-white shrink-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
                     <div class="h-11 w-11 rounded-2xl bg-white border border-blue-100 p-1 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 overflow-hidden">
-                        <img src="{{ asset('images/logo.png') }}" alt="DebtTrack Logo" class="h-full w-full object-contain rounded-xl">
+                        <img src="{{ asset('images/logo.png') }}" alt="AkiliCredit System Logo" class="h-full w-full object-contain rounded-xl">
                     </div>
                     <div>
-                        <span class="text-xl font-black tracking-tight text-slate-900 group-hover:text-[rgb(0,102,254)] transition-colors">DebtTrack</span>
+                        <span class="text-lg font-black tracking-tight text-slate-900 group-hover:text-[rgb(0,102,254)] transition-colors">AkiliCredit System</span>
                         <span class="block text-[11px] font-bold text-[rgb(0,102,254)] tracking-wider uppercase">{{ __('Lending & Debts') }}</span>
                     </div>
                 </a>
@@ -251,6 +281,29 @@
 
             <!-- Navigation Links (Internal Scroll if needed) -->
             <div class="flex-1 overflow-y-auto px-4 py-6 space-y-6">
+                @if(auth()->user()->isSuperAdmin())
+                <!-- Super Admin Section -->
+                <div>
+                    <div class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-[rgb(0,102,254)]">Super Admin</div>
+                    <div class="mt-2 space-y-1">
+                        <a href="{{ route('super-admin.dashboard') }}"
+                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('super-admin.dashboard') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5 {{ request()->routeIs('super-admin.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>{{ __('System Dashboard') }}</span>
+                        </a>
+                        <a href="{{ route('super-admin.businesses.index') }}"
+                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('super-admin.businesses.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
+                            <i data-lucide="building-2" class="w-5 h-5 {{ request()->routeIs('super-admin.businesses.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>{{ __('Businesses & Owners') }}</span>
+                        </a>
+                        <a href="{{ route('super-admin.businesses.create') }}"
+                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('super-admin.businesses.create') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
+                            <i data-lucide="plus-circle" class="w-5 h-5 {{ request()->routeIs('super-admin.businesses.create') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>{{ __('Register New Business') }}</span>
+                        </a>
+                    </div>
+                </div>
+                @else
                 <!-- Main Section -->
                 <div>
                     <div class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{{ __('Dashboard') }}</div>
@@ -263,13 +316,18 @@
                     </div>
                 </div>
 
-                <!-- 1. Custom Lending / Customer Debts Section -->
+                <!-- 1. Custom Lending / Groups & Borrowers Section -->
                 <div>
                     <div class="flex items-center justify-between px-3 text-[11px] font-extrabold uppercase tracking-wider text-amber-600">
                         <span>{{ __('Accounts Receivable') }}</span>
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Custom</span>
                     </div>
                     <div class="mt-2 space-y-1">
+                        <a href="{{ route('groups.index') }}"
+                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('groups.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
+                            <i data-lucide="users" class="w-5 h-5 {{ request()->routeIs('groups.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                            <span>{{ __('Groups') }}</span>
+                        </a>
+
                         <a href="{{ route('borrowers.index') }}"
                             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('borrowers.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
                             <i data-lucide="users-round" class="w-5 h-5 {{ request()->routeIs('borrowers.*') ? 'text-white' : 'text-slate-400' }}"></i>
@@ -281,17 +339,6 @@
                             <i data-lucide="hand-coins" class="w-5 h-5 {{ (request()->routeIs('custom-loans.index') || request()->routeIs('custom-loans.show')) ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>{{ __('Loan Debts') }}</span>
                         </a>
-                        <!-- <a href="{{ route('custom-loans.create') }}"
-                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('custom-loans.create') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
-                            <i data-lucide="plus-circle" class="w-5 h-5 {{ request()->routeIs('custom-loans.create') ? 'text-white' : 'text-slate-400' }}"></i>
-                            <span>{{ __('Register Loan / Installments') }}</span>
-                        </a> -->
-
-                        <!-- <a href="{{ route('loan-payments.create') }}"
-                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('loan-payments.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
-                            <i data-lucide="badge-check" class="w-5 h-5 {{ request()->routeIs('loan-payments.*') ? 'text-white' : 'text-slate-400' }}"></i>
-                            <span>{{ __('Receive Installment Payment') }}</span>
-                        </a> -->
                     </div>
                 </div>
 
@@ -309,17 +356,11 @@
                             <i data-lucide="receipt" class="w-5 h-5 {{ (request()->routeIs('supplier-debts.index') || request()->routeIs('supplier-debts.show')) ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>{{ __('Invoices & Debts') }}</span>
                         </a>
-                        <!-- <a href="{{ route('supplier-debts.create') }}"
-                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('supplier-debts.create') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
-                            <i data-lucide="file-plus" class="w-5 h-5 {{ request()->routeIs('supplier-debts.create') ? 'text-white' : 'text-slate-400' }}"></i>
-                            <span>{{ __('Add New Invoice') }}</span>
-                        </a> -->
                         <a href="{{ route('supplier-payments.index') }}"
                             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('supplier-payments.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
                             <i data-lucide="credit-card" class="w-5 h-5 {{ request()->routeIs('supplier-payments.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>{{ __('Payment History') }}</span>
                         </a>
-
                     </div>
                 </div>
 
@@ -332,7 +373,7 @@
                             <i data-lucide="file-text" class="w-5 h-5 {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400' }}"></i>
                             <span>{{ __('PDF Reports') }}</span>
                         </a>
-                        @if(auth()->user()->isDirector())
+                        @if(auth()->user()->isDirector() || auth()->user()->isOwner())
                         <a href="{{ route('users.index') }}"
                             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('users.*') ? 'bg-[rgb(0,102,254)] text-white shadow-brand' : 'text-slate-600 hover:bg-blue-50/60 hover:text-[rgb(0,102,254)]' }}">
                             <i data-lucide="shield-check" class="w-5 h-5 {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
@@ -346,27 +387,7 @@
                         @endif
                     </div>
                 </div>
-            </div>
-
-            <!-- User Footer Pill (Static Bottom) -->
-            <div class="p-4 border-t border-slate-100 bg-slate-50/80 shrink-0">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="h-10 w-10 rounded-xl bg-[rgb(0,102,254)] flex items-center justify-center font-bold text-white uppercase text-sm shrink-0 shadow-sm">
-                            {{ substr(auth()->user()->name ?? 'U', 0, 2) }}
-                        </div>
-                        <div class="truncate">
-                            <div class="text-sm font-bold text-slate-900 truncate">{{ auth()->user()->name }}</div>
-                            <div class="text-xs text-[rgb(0,102,254)] font-medium capitalize">{{ auth()->user()->role }}</div>
-                        </div>
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" title="{{ __('Logout') }}" class="text-slate-400 hover:text-rose-600 p-2 rounded-xl hover:bg-white hover:shadow-sm transition-all">
-                            <i data-lucide="log-out" class="w-5 h-5"></i>
-                        </button>
-                    </form>
-                </div>
+                @endif
             </div>
         </aside>
 
@@ -384,112 +405,76 @@
                     </div>
                 </div>
 
-                <!-- Right Action Icons & Language Switcher -->
+                <!-- Right Action Icons -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Language Selector Dropdown -->
-                    <div class="relative" x-data="{ openLang: false }">
-                        <button @click="openLang = !openLang" @click.outside="openLang = false"
-                            type="button"
-                            class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 text-xs font-bold text-slate-700 transition-all shadow-sm">
-                            <span class="text-base leading-none">{{ app()->getLocale() === 'sw' ? '🇹🇿' : '🇺🇸' }}</span>
-                            <span class="uppercase font-mono text-[11px] tracking-wider">{{ app()->getLocale() }}</span>
-                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="openLang ? 'rotate-180' : ''"></i>
+                    @if(auth()->user()->isSuperAdmin())
+                    <a href="{{ route('super-admin.businesses.create') }}"
+                        class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">{{ __('Register Business & Owner') }}</span>
+                        <span class="sm:hidden">+</span>
+                    </a>
+                    @endif
+                    <!-- Profile Dropdown Menu -->
+                    <div class="relative" x-data="{ openProfileMenu: false }" @click.outside="openProfileMenu = false">
+                        <button type="button" @click="openProfileMenu = !openProfileMenu"
+                            class="inline-flex items-center gap-2 px-3 py-2 text-slate-700 hover:text-[rgb(0,102,254)] rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200/80 hover:border-blue-200 transition-all cursor-pointer"
+                            title="{{ __('Profile') }}">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                            <span class="hidden sm:inline text-xs font-bold max-w-[140px] truncate">{{ auth()->user()->name }}</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="openProfileMenu ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openLang" x-cloak
+
+                        <div x-show="openProfileMenu" x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 translate-y-2 scale-95"
                             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
                             x-transition:leave="transition ease-in duration-100"
                             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                             x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-                            class="absolute right-0 mt-2 w-44 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 mb-1">
-                                {{ __('Language') }} / Lugha
+                            class="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+                                <p class="text-xs font-extrabold text-slate-900 truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ auth()->user()->email }}</p>
                             </div>
-                            <a href="{{ route('lang.switch', 'sw') }}"
-                                class="flex items-center justify-between px-3 py-2 text-xs font-semibold hover:bg-blue-50 transition-colors {{ app()->getLocale() === 'sw' ? 'text-[rgb(0,102,254)] bg-blue-50/70' : 'text-slate-700' }}">
-                                <span class="flex items-center gap-2.5">
-                                    <span class="text-base">🇹🇿</span>
-                                    <span>Kiswahili</span>
-                                </span>
-                                @if(app()->getLocale() === 'sw')
-                                <i data-lucide="check" class="w-4 h-4 text-[rgb(0,102,254)]"></i>
-                                @endif
-                            </a>
-                            <a href="{{ route('lang.switch', 'en') }}"
-                                class="flex items-center justify-between px-3 py-2 text-xs font-semibold hover:bg-blue-50 transition-colors {{ app()->getLocale() === 'en' ? 'text-[rgb(0,102,254)] bg-blue-50/70' : 'text-slate-700' }}">
-                                <span class="flex items-center gap-2.5">
-                                    <span class="text-base">🇺🇸</span>
-                                    <span>English</span>
-                                </span>
-                                @if(app()->getLocale() === 'en')
-                                <i data-lucide="check" class="w-4 h-4 text-[rgb(0,102,254)]"></i>
-                                @endif
-                            </a>
+                            <div class="py-1">
+                                <a href="{{ route('profile') }}" @click="openProfileMenu = false"
+                                    class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[rgb(0,102,254)] transition-colors">
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                                    <span>Angalia Wasifu</span>
+                                </a>
+                                <a href="{{ route('profile') }}#change-password" @click="openProfileMenu = false"
+                                    class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[rgb(0,102,254)] transition-colors">
+                                    <i data-lucide="key-round" class="w-4 h-4 text-slate-400"></i>
+                                    <span>Badilisha Nenosiri</span>
+                                </a>
+                            </div>
+                            <div class="border-t border-slate-100 pt-1">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit"
+                                        class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        <span>Toka (Sign Out)</span>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-
-                    <a href="{{ route('custom-loans.create') }}"
-                        class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold shadow-sm transition-all">
-                        <i data-lucide="plus" class="w-4 h-4 text-amber-600"></i>
-                        <span>{{ __('Register Loan') }}</span>
-                    </a>
-                    <a href="{{ route('supplier-debts.create') }}"
-                        class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
-                        <i data-lucide="receipt" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">{{ __('Add New Invoice') }}</span>
-                        <span class="sm:hidden">+</span>
-                    </a>
-                    <a href="{{ route('profile') }}" class="p-2 text-slate-500 hover:text-[rgb(0,102,254)] rounded-xl hover:bg-blue-50 transition-colors" title="{{ __('Profile') }}">
-                        <i data-lucide="user-cog" class="w-5 h-5"></i>
-                    </a>
                 </div>
             </header>
 
             <!-- Scrollable Page Content (Only this container scrolls) -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 space-y-6">
-                <!-- Flash Alerts -->
-                @if (session('success'))
-                <div class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 shadow-sm" role="alert">
-                    <div class="flex items-center gap-3">
-                        <div class="h-8 w-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
-                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                        </div>
-                        <span class="text-sm font-semibold">{{ session('success') }}</span>
-                    </div>
-                </div>
-                @endif
-
-                @if (session('error'))
-                <div class="flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 shadow-sm" role="alert">
-                    <div class="flex items-center gap-3">
-                        <div class="h-8 w-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
-                            <i data-lucide="alert-circle" class="w-5 h-5"></i>
-                        </div>
-                        <span class="text-sm font-semibold">{{ session('error') }}</span>
-                    </div>
-                </div>
-                @endif
-
-                @if ($errors->any())
-                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 space-y-2 text-sm shadow-sm">
-                    <div class="font-bold flex items-center gap-2 text-rose-900">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
-                        {{ __('Please check the following errors') }}:
-                    </div>
-                    <ul class="list-disc list-inside text-xs space-y-1 text-rose-700 pl-2">
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
-
                 <!-- Page Content -->
                 @yield('content')
             </main>
         </div>
     </div>
+
+    @if(auth()->check() && !auth()->user()->isSuperAdmin())
+        @include('components.global-register-loan-modal')
+    @endif
 
     <!-- Initialize Lucide Icons & Searchable Selects & Money Inputs -->
     <script>
@@ -502,6 +487,83 @@
             intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
             return intPart + decPart;
         };
+
+        // Sheria ya Mkopo Mwingine: zuia kuchagua mkopaji mwenye deni ambalo halijaisha
+        window.guardBorrowerDebt = function(debtMap, enabled, borrowerId, selectEl) {
+            if (!enabled || !borrowerId || !debtMap) return true;
+            const info = debtMap[borrowerId] || debtMap[String(borrowerId)];
+            if (!info || Number(info.debt) <= 0) return true;
+
+            const amount = Number(info.debt).toLocaleString('en-US');
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Mkopaji Ana Deni!',
+                    html: '<div style="font-size:14px;line-height:1.6;">Mkopaji <strong>' + info.name + '</strong> anadaiwa deni la kiasi cha <strong style="color:#e11d48;">TZS ' + amount + '</strong>.<br>Atatakiwa kulimaliza (clear) deni hilo kwanza ili kupata mkopo mpya.</div>',
+                    confirmButtonColor: '#0066fe',
+                    confirmButtonText: 'Sawa, Nimeelewa',
+                    customClass: { popup: 'rounded-3xl' }
+                });
+            } else {
+                alert('Mkopaji ' + info.name + ' anadaiwa deni la TZS ' + amount + '. Atatakiwa kulimaliza ili kupata mkopo mpya.');
+            }
+
+            if (selectEl) {
+                if (selectEl.tomselect) {
+                    selectEl.tomselect.clear(true);
+                }
+                selectEl.value = '';
+            }
+            return false;
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Swal === 'undefined') return;
+
+            @if (session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Imefanikiwa!',
+                    text: {{ Js::from(session('success')) }},
+                    confirmButtonColor: '#0066fe',
+                    confirmButtonText: 'Sawa',
+                    timer: 4500,
+                    timerProgressBar: true,
+                    customClass: { popup: 'rounded-3xl' }
+                });
+            @elseif (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hitilafu!',
+                    text: {{ Js::from(session('error')) }},
+                    confirmButtonColor: '#e11d48',
+                    confirmButtonText: 'Funga',
+                    customClass: { popup: 'rounded-3xl' }
+                });
+            @elseif (session('warning'))
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Tahadhari!',
+                    text: {{ Js::from(session('warning')) }},
+                    confirmButtonColor: '#d97706',
+                    confirmButtonText: 'Sawa',
+                    customClass: { popup: 'rounded-3xl' }
+                });
+            @elseif ($errors->any())
+                Swal.fire({
+                    icon: 'error',
+                    title: {{ Js::from(__('Please check the following errors')) }},
+                    html: '<ul style="text-align:left;font-size:13px;margin:0;padding-left:18px;line-height:1.6;">' +
+                        @foreach ($errors->all() as $error)
+                            '<li>' + {{ Js::from(e($error)) }} + '</li>' +
+                        @endforeach
+                        '</ul>',
+                    confirmButtonColor: '#e11d48',
+                    confirmButtonText: 'Sawa',
+                    customClass: { popup: 'rounded-3xl' }
+                });
+            @endif
+        });
 
         window.unformatMoney = function(val) {
             if (val === null || val === undefined) return 0;
@@ -622,10 +684,205 @@
             }
         };
 
+        window.initDataTables = function() {
+            document.querySelectorAll('table.w-full.text-left.text-xs:not([data-no-datatable])').forEach(table => {
+                if (table.dataset.dtInitialized === '1') return;
+                const theadRow = table.querySelector('thead tr');
+                const tbody = table.querySelector('tbody');
+                if (!theadRow || !tbody) return;
+
+                table.dataset.dtInitialized = '1';
+
+                // 1. Ensure SN column exists (1, 2, 3, 4, 5...)
+                const firstTh = theadRow.querySelector('th');
+                const firstThText = (firstTh?.textContent || '').trim().toUpperCase();
+                const hasExistingSn = ['SN', 'S/N', '#'].includes(firstThText);
+
+                if (hasExistingSn && firstTh) {
+                    firstTh.textContent = 'SN';
+                    firstTh.classList.add('text-center', 'w-12');
+                } else {
+                    const snTh = document.createElement('th');
+                    snTh.className = 'px-4 py-3.5 text-center w-12';
+                    snTh.textContent = 'SN';
+                    theadRow.insertBefore(snTh, theadRow.firstChild);
+                }
+
+                const allRows = Array.from(tbody.querySelectorAll('tr'));
+                const dataRows = [];
+
+                allRows.forEach(row => {
+                    const colspanCell = row.querySelector('td[colspan]');
+                    if (colspanCell) {
+                        if (!hasExistingSn) {
+                            colspanCell.colSpan = (parseInt(colspanCell.getAttribute('colspan') || '1', 10) + 1);
+                        }
+                        return;
+                    }
+                    if (!hasExistingSn) {
+                        const snTd = document.createElement('td');
+                        snTd.className = 'px-4 py-4 text-center font-bold text-slate-400 dt-sn-cell';
+                        row.insertBefore(snTd, row.firstChild);
+                    } else if (row.firstElementChild) {
+                        row.firstElementChild.classList.add('dt-sn-cell', 'text-center', 'font-bold', 'text-slate-400');
+                    }
+                    dataRows.push(row);
+                });
+
+                // 2. Locate container card & wrap/scroll container
+                const scrollWrap = table.closest('.overflow-x-auto') || table.parentElement;
+                const card = scrollWrap.closest('.rounded-3xl, .rounded-2xl') || scrollWrap.parentElement;
+
+                // Hide redundant server-side pagination footer inside the same card if present
+                if (card) {
+                    card.querySelectorAll(':scope > div').forEach(child => {
+                        if (child !== scrollWrap && (child.querySelector('nav[aria-label]') || child.textContent.includes('Inaonyesha'))) {
+                            child.classList.add('hidden');
+                        }
+                    });
+                }
+
+                // 3. Build Top Controls (Top Left: Rows per page | Top Right: Search)
+                const topBar = document.createElement('div');
+                topBar.className = 'px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3 w-full';
+                topBar.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs text-slate-600 font-semibold shrink-0">
+                        <span>Onyesha</span>
+                        <select class="no-search dt-per-page rounded-xl bg-white border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:border-[rgb(0,102,254)]" style="height:34px !important;width:auto !important;min-width:72px;">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="-1">Zote</option>
+                        </select>
+                        <span>safu</span>
+                    </div>
+                    <div class="relative shrink-0" style="width:260px;max-width:100%;margin-left:auto;">
+                        <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#94a3b8;pointer-events:none;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        <input type="text" placeholder="Tafuta kwenye jedwali..."
+                               class="dt-search w-full rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[rgb(0,102,254)] font-medium"
+                               style="height:34px;padding-left:34px;padding-right:12px;">
+                    </div>
+                `;
+
+                // 4. Build Bottom Pagination Bar
+                const bottomBar = document.createElement('div');
+                bottomBar.className = 'px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500';
+                bottomBar.innerHTML = `
+                    <div class="dt-info font-medium"></div>
+                    <div class="dt-pagination flex flex-wrap items-center gap-1"></div>
+                `;
+
+                scrollWrap.parentNode.insertBefore(topBar, scrollWrap);
+                scrollWrap.parentNode.insertBefore(bottomBar, scrollWrap.nextSibling);
+
+                // Empty filter row
+                const noMatchRow = document.createElement('tr');
+                noMatchRow.className = 'hidden dt-no-match';
+                noMatchRow.innerHTML = `<td colspan="${theadRow.children.length}" class="px-5 py-8 text-center text-slate-400 font-medium">Hakuna taarifa zinazolingana na utafutaji wako.</td>`;
+                tbody.appendChild(noMatchRow);
+
+                const perPageSelect = topBar.querySelector('.dt-per-page');
+                const searchInput = topBar.querySelector('.dt-search');
+                const infoEl = bottomBar.querySelector('.dt-info');
+                const paginationEl = bottomBar.querySelector('.dt-pagination');
+
+                let currentPage = 1;
+
+                function renderTable() {
+                    const query = searchInput.value.trim().toLowerCase();
+                    const perPage = parseInt(perPageSelect.value, 10);
+
+                    const filtered = dataRows.filter(row => {
+                        if (!query) return true;
+                        return row.textContent.toLowerCase().includes(query);
+                    });
+
+                    const total = filtered.length;
+                    const totalPages = perPage === -1 ? 1 : Math.max(1, Math.ceil(total / perPage));
+                    if (currentPage > totalPages) currentPage = totalPages;
+
+                    const startIdx = perPage === -1 ? 0 : (currentPage - 1) * perPage;
+                    const endIdx = perPage === -1 ? total : Math.min(startIdx + perPage, total);
+
+                    dataRows.forEach(r => r.classList.add('hidden'));
+
+                    filtered.forEach((row, idx) => {
+                        if (idx >= startIdx && idx < endIdx) {
+                            row.classList.remove('hidden');
+                            const snCell = row.querySelector('.dt-sn-cell');
+                            if (snCell) snCell.textContent = idx + 1;
+                        }
+                    });
+
+                    if (dataRows.length > 0) {
+                        noMatchRow.classList.toggle('hidden', total > 0);
+                    }
+
+                    if (total === 0) {
+                        infoEl.textContent = 'Hakuna taarifa za kuonyesha';
+                    } else {
+                        infoEl.innerHTML = `Inaonyesha <strong class="text-slate-800">${startIdx + 1}</strong> hadi <strong class="text-slate-800">${endIdx}</strong> kati ya <strong class="text-slate-800">${total}</strong>`;
+                    }
+
+                    // Render pagination buttons
+                    paginationEl.innerHTML = '';
+                    if (total > 0 && totalPages > 1) {
+                        const makeBtn = (label, page, disabled, active) => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.textContent = label;
+                            btn.disabled = disabled;
+                            btn.className = active
+                                ? 'px-2.5 py-1 rounded-lg bg-[rgb(0,102,254)] text-white font-bold text-xs shadow-xs'
+                                : disabled
+                                    ? 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-300 font-bold text-xs cursor-not-allowed'
+                                    : 'px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-[rgb(0,102,254)] border border-slate-200 font-bold text-xs transition-colors cursor-pointer';
+                            if (!disabled && !active) {
+                                btn.addEventListener('click', () => {
+                                    currentPage = page;
+                                    renderTable();
+                                });
+                            }
+                            return btn;
+                        };
+
+                        paginationEl.appendChild(makeBtn('‹ Nyuma', currentPage - 1, currentPage === 1, false));
+
+                        const maxBtns = 5;
+                        let pStart = Math.max(1, currentPage - Math.floor(maxBtns / 2));
+                        let pEnd = Math.min(totalPages, pStart + maxBtns - 1);
+                        if (pEnd - pStart + 1 < maxBtns) pStart = Math.max(1, pEnd - maxBtns + 1);
+
+                        for (let p = pStart; p <= pEnd; p++) {
+                            paginationEl.appendChild(makeBtn(String(p), p, false, p === currentPage));
+                        }
+
+                        paginationEl.appendChild(makeBtn('Mbele ›', currentPage + 1, currentPage === totalPages, false));
+                    }
+                }
+
+                perPageSelect.addEventListener('change', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
+
+                searchInput.addEventListener('input', () => {
+                    currentPage = 1;
+                    renderTable();
+                });
+
+                renderTable();
+            });
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
             window.refreshIcons();
             window.initTomSelects();
             window.initMoneyInputs();
+            window.initDataTables();
         });
 
         document.addEventListener('alpine:initialized', () => {

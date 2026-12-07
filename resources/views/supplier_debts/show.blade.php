@@ -1,7 +1,7 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', "Ankara #{$debt->invoice_number}")
-@section('header_title', "Ankara ya Muuzaji: {$debt->invoice_number}")
+@section('header_title', "Ankara ya Mdai: {$debt->invoice_number}")
 @section('header_subtitle', "Taarifa za mzigo, malipo, na viambatisho kwa ajili ya {$debt->supplier->company}")
 
 @section('content')
@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <a href="{{ route('supplier-debts.index') }}" class="text-xs text-slate-500 hover:text-[rgb(0,102,254)] font-bold flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Rudi kwenye ankara za wauzaji</span>
+            <span>Rudi kwenye ankara za wadai</span>
         </a>
         <div class="flex items-center gap-3">
             <a href="{{ route('supplier-debts.edit', $debt) }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
@@ -30,15 +30,13 @@
         <!-- Supplier & Cargo -->
         <div class="rounded-3xl bg-white border border-slate-200/90 p-6 space-y-3 text-xs shadow-sm font-medium">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <span class="font-bold uppercase tracking-wider text-slate-400">Muuzaji & Usafirishaji</span>
+                <span class="font-bold uppercase tracking-wider text-slate-400">Mdai & Usafirishaji</span>
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $debt->urgency_badge_color }}">
                     {{ $debt->urgency_status }}
                 </span>
             </div>
-            <div><span class="text-slate-400 block text-[11px]">Kampuni ya Muuzaji:</span> <a href="{{ route('suppliers.show', $debt->supplier) }}" class="text-sm font-bold text-slate-900 hover:text-[rgb(0,102,254)]">{{ $debt->supplier->company }}</a></div>
+            <div><span class="text-slate-400 block text-[11px]">Kampuni ya Mdai:</span> <a href="{{ route('suppliers.show', $debt->supplier) }}" class="text-sm font-bold text-slate-900 hover:text-[rgb(0,102,254)]">{{ $debt->supplier->company }}</a></div>
             <div><span class="text-slate-400 block text-[11px]">Mawasiliano:</span> <span class="text-slate-800 font-bold">{{ $debt->supplier->phone }} ({{ $debt->supplier->name }})</span></div>
-            <div><span class="text-slate-400 block text-[11px]">Msafirishaji wa Mzigo:</span> <span class="text-slate-700">{{ $debt->cargo_transporter ?: '-' }}</span></div>
-            <div><span class="text-slate-400 block text-[11px]">Mpokeaji wa Mzigo:</span> <span class="text-slate-700">{{ $debt->cargo_receiver ?: '-' }}</span></div>
         </div>
 
         <!-- Financial Breakdown -->

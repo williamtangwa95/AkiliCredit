@@ -40,84 +40,30 @@
             </span>
         </div>
         <div class="flex items-center gap-3">
-            <button type="button" 
-                    @click="showCreateModal = true"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all">
+            <button type="button" @click="showCreateModal = true; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all cursor-pointer">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
                 <span>Sajili Mkopaji Mpya</span>
             </button>
         </div>
     </div>
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- 1. Total Borrowers Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jumla ya Wakopaji</span>
-                <div class="h-9 w-9 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[rgb(0,102,254)] shadow-xs">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-slate-900 tracking-tight">{{ number_format($totalBorrowersCount) }}</span>
-                <span class="text-xs text-slate-500 font-semibold">Wakopaji</span>
-            </div>
-            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                @if($isFiltered)
-                    <span class="inline-flex items-center gap-1 font-semibold text-[rgb(0,102,254)]">
-                        <i data-lucide="filter" class="w-3 h-3"></i> Orodha Iliyochujwa
-                    </span>
-                    <span class="text-slate-400">Yote: {{ $overallBorrowersCount }}</span>
-                @else
-                    <span class="text-slate-500 font-medium">Wakopaji Waliosajiliwa</span>
-                    <span class="font-bold text-emerald-600">Hai & Tayari</span>
-                @endif
-            </div>
-        </div>
-
-        <!-- 2. Total Active Loans Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mikopo Iliyokopwa</span>
-                <div class="h-9 w-9 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs">
-                    <i data-lucide="hand-coins" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-emerald-600 tracking-tight">TZS {{ number_format($borrowers->sum('total_borrowed')) }}</span>
-            </div>
-            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-500 font-medium">Kiasi Kilicholipwa</span>
-                <span class="font-bold text-emerald-600">TZS {{ number_format($borrowers->sum('total_paid')) }}</span>
-            </div>
-        </div>
-
-        <!-- 3. Outstanding Balance Card -->
-        <div class="relative overflow-hidden p-5 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Salio Linalodaiwa</span>
-                <div class="h-9 w-9 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shadow-xs">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-2xl font-black text-amber-700 tracking-tight">TZS {{ number_format($borrowers->sum('total_balance')) }}</span>
-            </div>
-            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-500 font-medium">Baki Inayosubiriwa</span>
-                <span class="font-bold text-amber-700">Madeni Yasiyolipwa</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Search & Filter Bar -->
     <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
-        <form method="GET" action="{{ route('borrowers.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <form method="GET" action="{{ route('borrowers.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Tafuta mkopaji kwa jina, simu, NIDA..."
                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+            </div>
+
+            <div>
+                <select name="group_id" class="no-search w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium" onchange="this.form.submit()">
+                    <option value="">Vikundi Vyote</option>
+                    @foreach($groups as $grp)
+                        <option value="{{ $grp->id }}" {{ request('group_id') == $grp->id ? 'selected' : '' }}>{{ $grp->name }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div>
@@ -159,11 +105,8 @@
                     <tr>
                         <th class="px-5 py-3.5">Mkopaji</th>
                         <th class="px-5 py-3.5">Mawasiliano</th>
+                        <th class="px-5 py-3.5">Ndoa & Makazi</th>
                         <th class="px-5 py-3.5">Kitambulisho (NIDA)</th>
-                        <th class="px-5 py-3.5 text-center">Mikopo</th>
-                        <th class="px-5 py-3.5 text-right">{{ __('Total Amount') }}</th>
-                        <th class="px-5 py-3.5 text-right">{{ __('Amount Paid') }}</th>
-                        <th class="px-5 py-3.5 text-right">{{ __('Remaining Balance') }}</th>
                         <th class="px-5 py-3.5 text-center">{{ __('Status') }}</th>
                         <th class="px-5 py-3.5 text-right">{{ __('Action') }}</th>
                     </tr>
@@ -180,8 +123,19 @@
                                     <div>
                                         <a href="{{ route('borrowers.show', $borrower) }}" class="font-bold text-slate-900 hover:text-[rgb(0,102,254)] text-sm block">
                                             {{ $borrower->full_name }}
+                                            @if($borrower->nickname)
+                                                <span class="text-xs font-medium text-slate-400">({{ $borrower->nickname }})</span>
+                                            @endif
                                         </a>
-                                        <div class="text-[10px] text-slate-400 font-medium">Alisajiliwa {{ $borrower->created_at ? $borrower->created_at->format('d/m/Y') : '-' }}</div>
+                                        <div class="text-[10px] text-slate-400 font-medium">
+                                            @if($borrower->group)
+                                                <span class="text-[rgb(0,102,254)] font-bold">{{ $borrower->group->name }}</span>
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold {{ $borrower->group_role === 'mwenyekiti' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }}">
+                                                    {{ $borrower->group_role === 'mwenyekiti' ? 'Mwenyekiti' : 'Member' }}
+                                                </span> &bull;
+                                            @endif
+                                            Alisajiliwa {{ $borrower->created_at ? $borrower->created_at->format('d/m/Y') : '-' }}
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -200,6 +154,12 @@
                                 @endif
                             </td>
 
+                            <!-- Ndoa & Makazi -->
+                            <td class="px-5 py-4 text-xs">
+                                <div class="font-semibold text-slate-800 capitalize">{{ $borrower->marital_status ?: '-' }}</div>
+                                <div class="text-[11px] text-slate-500 capitalize">{{ $borrower->housing_status ?: '-' }}</div>
+                            </td>
+
                             <!-- NIDA / NIN -->
                             <td class="px-5 py-4">
                                 @if($borrower->national_id_nin)
@@ -209,37 +169,6 @@
                                 @else
                                     <span class="text-slate-400 text-[11px] italic">Bila NIDA</span>
                                 @endif
-                            </td>
-
-                            <!-- Loans Count -->
-                            <td class="px-5 py-4 text-center">
-                                <div class="inline-flex items-center gap-1.5">
-                                    @if($borrower->active_loans_count > 0)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                            {{ $borrower->active_loans_count }} Hai
-                                        </span>
-                                    @else
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                                            0 Hai
-                                        </span>
-                                    @endif
-                                    <span class="text-[11px] text-slate-400">({{ $borrower->total_loans_count }} Yote)</span>
-                                </div>
-                            </td>
-
-                            <!-- Total Borrowed Amount -->
-                            <td class="px-5 py-4 text-right font-semibold text-slate-800">
-                                TZS {{ number_format($borrower->total_borrowed ?? 0) }}
-                            </td>
-
-                            <!-- Amount Paid -->
-                            <td class="px-5 py-4 text-right text-emerald-600 font-bold">
-                                TZS {{ number_format($borrower->total_paid ?? 0) }}
-                            </td>
-
-                            <!-- Remaining Balance -->
-                            <td class="px-5 py-4 text-right font-black {{ ($borrower->total_balance ?? 0) > 0 ? 'text-amber-700' : 'text-slate-400' }}">
-                                TZS {{ number_format($borrower->total_balance ?? 0) }}
                             </td>
 
                             <!-- Status -->
@@ -267,18 +196,16 @@
                                        class="p-1.5 rounded-lg bg-blue-50 text-[rgb(0,102,254)] hover:bg-[rgb(0,102,254)] hover:text-white transition-colors">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </a>
-                                    <button type="button" 
-                                            @click="openLoanModal({{ $borrower->id }})"
-                                            title="Sajili Mkopo Mpya"
-                                            class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition-colors">
+                                    <a href="{{ route('custom-loans.create', ['borrower_id' => $borrower->id]) }}"
+                                       title="Sajili Mkopo Mpya"
+                                       class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition-colors">
                                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                                    </button>
-                                    <button type="button"
-                                            @click="openEditModal({{ Js::from($borrower->only(['id','full_name','phone_number','email','national_id_nin','physical_address','guarantor_name','guarantor_phone','status','notes'])) }})"
-                                            title="Hariri Taarifa"
-                                            class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors">
+                                    </a>
+                                    <a href="{{ route('borrowers.edit', $borrower) }}"
+                                       title="Hariri Taarifa"
+                                       class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                    </button>
+                                    </a>
                                     <form method="POST" action="{{ route('borrowers.destroy', $borrower) }}" class="inline" onsubmit="return confirm('Je, una uhakika unataka kumfuta mkopaji huyu? Taarifa zote zitaondolewa.')">
                                         @csrf
                                         @method('DELETE')
@@ -325,11 +252,11 @@
     <!-- Register Borrower Modal -->
     <div x-show="showCreateModal" 
          x-cloak 
-         class="fixed inset-0 z-50 overflow-y-auto"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
          @keydown.escape.window="showCreateModal = false"
          style="display: none;">
         <!-- Backdrop -->
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
              x-show="showCreateModal"
              x-transition:enter="ease-out duration-300"
              x-transition:enter-start="opacity-0"
@@ -340,34 +267,41 @@
              @click="showCreateModal = false"></div>
 
         <!-- Modal Body Container -->
-        <div class="flex min-h-full items-center justify-center p-4">
-            <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden transform transition-all"
-                 x-show="showCreateModal"
-                 x-transition:enter="ease-out duration-300"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 x-transition:leave="ease-in duration-200"
-                 x-transition:leave-start="opacity-100 scale-100"
-                 x-transition:leave-end="opacity-0 scale-95">
-                
-                <!-- Modal Header -->
-                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[rgb(0,102,254)]">
-                            <i data-lucide="user-plus" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base font-black text-slate-900">Sajili Mkopaji Mpya</h3>
-                            <p class="text-xs text-slate-500 font-medium">Weka taarifa za mawasiliano, NIDA na mdhamini</p>
-                        </div>
+        <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden transform transition-all z-10"
+             x-show="showCreateModal"
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             x-data="{
+                chairMap: {{ Js::from($groupChairpersonsMap ?? []) }},
+                selectedGroup: '{{ old('group_id', '') }}',
+                selectedRole: '{{ old('group_role', 'member') }}',
+                get existingChair() {
+                    return this.chairMap[this.selectedGroup] || null;
+                }
+             }">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[rgb(0,102,254)]">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
                     </div>
-                    <button type="button" @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
+                    <div>
+                        <h3 class="text-base font-black text-slate-900">Sajili Mkopaji Mpya</h3>
+                        <p class="text-xs text-slate-500 font-medium">Muunganishe mkopaji na kikundi na pakia nyaraka za utambulisho (PDF)</p>
+                    </div>
                 </div>
+                <button type="button" @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
 
-                <!-- Modal Form Content -->
-                <form method="POST" action="{{ route('borrowers.store') }}" class="p-6 space-y-4">
+            <!-- Modal Form Content -->
+            <form method="POST" action="{{ route('borrowers.store') }}" enctype="multipart/form-data" class="p-6 space-y-5 overflow-y-auto">
                     @csrf
                     
                     @if($errors->any())
@@ -384,62 +318,113 @@
                         </div>
                     @endif
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5 sm:col-span-2">
-                            <label for="modal_full_name" class="block text-xs font-bold text-slate-700">Jina Kamili la Mkopaji <span class="text-rose-500">*</span></label>
-                            <input type="text" name="full_name" id="modal_full_name" value="{{ old('full_name') }}" required
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <!-- 1. Kikundi cha Mkopaji -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[rgb(0,102,254)] border-b border-slate-100 pb-2">1. Kikundi cha Mkopaji</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Chagua Kikundi *</label>
+                                <select name="group_id" x-model="selectedGroup" @change="if (existingChair && selectedRole === 'mwenyekiti') selectedRole = 'member'" required
+                                        class="no-search w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="">-- Chagua Kikundi --</option>
+                                    @foreach($groups as $group)
+                                        <option value="{{ $group->id }}" {{ old('group_id') == $group->id ? 'selected' : '' }}>
+                                            {{ $group->name }} ({{ $group->location }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nafasi Kwenye Kikundi *</label>
+                                <select name="group_role" x-model="selectedRole" required
+                                        class="no-search w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="member">Member (Mwanachama)</option>
+                                    <option value="mwenyekiti" :disabled="Boolean(existingChair)" x-text="existingChair ? 'Mwenyekiti (Tayari yupo)' : 'Mwenyekiti wa Kikundi'"></option>
+                                </select>
+                                <p x-show="existingChair" x-cloak class="mt-1 text-[11px] font-semibold text-amber-700">
+                                    Mwenyekiti wa sasa: <span x-text="existingChair"></span>
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Hali ya Mkopaji *</label>
+                                <select name="status" required class="no-search w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="Active" {{ old('status', 'Active') === 'Active' ? 'selected' : '' }}>Active</option>
+                                    <option value="Inactive" {{ old('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
+                                    <option value="Blacklisted" {{ old('status') === 'Blacklisted' ? 'selected' : '' }}>Blacklisted</option>
+                                </select>
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="space-y-1.5">
-                            <label for="modal_phone_number" class="block text-xs font-bold text-slate-700">Nambari ya Simu (Kwa SMS) <span class="text-rose-500">*</span></label>
-                            <input type="text" name="phone_number" id="modal_phone_number" value="{{ old('phone_number') }}" required placeholder="Mfano: 0712345678"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
+                    <!-- 2. Taarifa za Mkopaji -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[rgb(0,102,254)] border-b border-slate-100 pb-2">2. Taarifa za Mkopaji</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jina la Kwanza *</label>
+                                <input type="text" name="first_name" value="{{ old('first_name') }}" required
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jina la Kati *</label>
+                                <input type="text" name="middle_name" value="{{ old('middle_name') }}" required
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jina la Mwisho *</label>
+                                <input type="text" name="last_name" value="{{ old('last_name') }}" required
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jina Maarufu (Nickname)</label>
+                                <input type="text" name="nickname" value="{{ old('nickname') }}"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Hali ya Ndoa *</label>
+                                <select name="marital_status" required class="no-search w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="">-- Chagua --</option>
+                                    <option value="ameoa" {{ old('marital_status') === 'ameoa' ? 'selected' : '' }}>Ameoa / Ameolewa</option>
+                                    <option value="hajaoa" {{ old('marital_status') === 'hajaoa' ? 'selected' : '' }}>Hajaoa / Hajaolewa</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Hali ya Makazi *</label>
+                                <select name="housing_status" required class="no-search w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="">-- Chagua --</option>
+                                    <option value="amepanga" {{ old('housing_status') === 'amepanga' ? 'selected' : '' }}>Amepanga</option>
+                                    <option value="anayumba" {{ old('housing_status') === 'anayumba' ? 'selected' : '' }}>Anayumba / Ana Nyumba</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Namba ya Simu *</label>
+                                <input type="text" name="phone_number" value="{{ old('phone_number') }}" required placeholder="0712 345 678"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Barua Pepe (Optional)</label>
+                                <input type="email" name="email" value="{{ old('email') }}"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Namba ya Kitambulisho (NIDA)</label>
+                                <input type="text" name="national_id_nin" value="{{ old('national_id_nin') }}"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Anwani ya Makazi</label>
+                                <input type="text" name="physical_address" value="{{ old('physical_address') }}" placeholder="Mtaa, Kata, Wilaya"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900">
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="space-y-1.5">
-                            <label for="modal_email" class="block text-xs font-bold text-slate-700">Barua Pepe (Email)</label>
-                            <input type="email" name="email" id="modal_email" value="{{ old('email') }}" placeholder="mkopaji@gmail.com"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="modal_national_id_nin" class="block text-xs font-bold text-slate-700">Nambari ya NIDA / Kitambulisho</label>
-                            <input type="text" name="national_id_nin" id="modal_national_id_nin" value="{{ old('national_id_nin') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="modal_status" class="block text-xs font-bold text-slate-700">Hali ya Mkopaji <span class="text-rose-500">*</span></label>
-                            <select name="status" id="modal_status" required class="no-search w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                                <option value="Active" {{ old('status', 'Active') == 'Active' ? 'selected' : '' }}>Hai (Active)</option>
-                                <option value="Inactive" {{ old('status') == 'Inactive' ? 'selected' : '' }}>Haitumiki (Inactive)</option>
-                                <option value="Blacklisted" {{ old('status') == 'Blacklisted' ? 'selected' : '' }}>Amepigwa Marufuku (Blacklisted)</option>
-                            </select>
-                        </div>
-
-                        <div class="space-y-1.5 sm:col-span-2">
-                            <label for="modal_physical_address" class="block text-xs font-bold text-slate-700">Anwani ya Makazi / Mahali Anapopatikana</label>
-                            <input type="text" name="physical_address" id="modal_physical_address" value="{{ old('physical_address') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="modal_guarantor_name" class="block text-xs font-bold text-slate-700">Jina la Mdhamini (Guarantor)</label>
-                            <input type="text" name="guarantor_name" id="modal_guarantor_name" value="{{ old('guarantor_name') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="modal_guarantor_phone" class="block text-xs font-bold text-slate-700">Simu ya Mdhamini</label>
-                            <input type="text" name="guarantor_phone" id="modal_guarantor_phone" value="{{ old('guarantor_phone') }}"
-                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">
-                        </div>
-
-                        <div class="space-y-1.5 sm:col-span-2">
-                            <label for="modal_notes" class="block text-xs font-bold text-slate-700">Maelezo ya Ziada / Vidokezo</label>
-                            <textarea name="notes" id="modal_notes" rows="2"
-                                      class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[rgb(0,102,254)] font-medium">{{ old('notes') }}</textarea>
+                    <!-- 3. Viambatanisho (PDF) -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[rgb(0,102,254)] border-b border-slate-100 pb-2">3. Viambatanisho vya Utambulisho (PDF Pekee)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <x-pdf-dropzone name="id_document_pdf" label="1. Copy ya Kitambulisho (NIDA / Mpiga Kura)" :required="true" />
+                            <x-pdf-dropzone name="local_gov_letter_pdf" label="2. Barua ya Mwenyekiti wa Mtaa" :required="true" />
                         </div>
                     </div>
 
@@ -448,14 +433,13 @@
                         <button type="button" @click="showCreateModal = false" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
                             Ghairi
                         </button>
-                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all flex items-center gap-2">
-                            <i data-lucide="check-circle" class="w-4 h-4"></i>
-                            <span>Hifadhi Mkopaji</span>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[rgb(0,102,254)] hover:bg-[#0052cc] text-white text-xs font-bold shadow-brand transition-all flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Sajili Mkopaji Kwenye Kikundi</span>
                         </button>
                     </div>
                 </form>
             </div>
-        </div>
     </div>
     <!-- ===================== REGISTER LOAN MODAL ===================== -->
     <div

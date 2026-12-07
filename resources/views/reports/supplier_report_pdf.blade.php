@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Ripoti ya Madeni ya Wauzaji</title>
+    <title>Ripoti ya Madeni ya Wadai (Creditors)</title>
     <style>
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #1e293b; line-height: 1.4; margin: 0; padding: 20px; }
         .header { border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 15px; }
@@ -33,7 +33,7 @@
             {{ $company->description }} | Simu: {{ $company->phone }} | Email: {{ $company->email }} | {{ $company->address }}
         </div>
         <div class="report-title">
-            Ripoti ya Madeni ya Wauzaji ({{ strtoupper($type) }}) - {{ $selectedSupplier ? $selectedSupplier->company : 'Wauzaji Wote' }}
+            Ripoti ya Madeni ya Wadai ({{ strtoupper($type) }}) - {{ $selectedSupplier ? $selectedSupplier->company : 'Wadai Wote' }}
         </div>
         <div style="font-size: 10px; color: #64748b;">
             Kipindi: {{ $startDate->format('d/m/Y') }} mpaka {{ $endDate->format('d/m/Y') }} | Tarehe ya Uzalishaji: {{ date('d/m/Y H:i') }}
@@ -57,7 +57,7 @@
             <tr>
                 <th>SN</th>
                 <th>Ankara #</th>
-                <th>Muuzaji</th>
+                <th>Mdai</th>
                 <th>Tarehe</th>
                 <th>Ukomo</th>
                 <th class="text-right">Kiasi</th>
@@ -90,7 +90,7 @@
     </table>
 
     <div class="footer">
-        Ripoti hii imezalishwa kiotomatiki na mfumo wa DebtTrack & Lending Control System tarehe {{ date('d/m/Y H:i:s') }}.
+        Ripoti hii imezalishwa kiotomatiki na mfumo wa AkiliCredit System tarehe {{ date('d/m/Y H:i:s') }}.
     </div>
 </body>
 </html>

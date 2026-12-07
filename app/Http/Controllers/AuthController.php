@@ -13,7 +13,9 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return Auth::user()->isSuperAdmin()
+                ? redirect()->route('super-admin.dashboard')
+                : redirect()->route('dashboard');
         }
 
         return view('auth.login');
@@ -39,7 +41,11 @@ class AuthController extends Controller
                 ]);
             }
 
-            return redirect()->intended(route('dashboard'))
+            $defaultRoute = $user->isSuperAdmin()
+                ? route('super-admin.dashboard')
+                : route('dashboard');
+
+            return redirect()->intended($defaultRoute)
                 ->with('success', "Karibu tena, {$user->name}!");
         }
 

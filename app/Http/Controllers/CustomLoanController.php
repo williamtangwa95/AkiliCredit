@@ -45,15 +45,39 @@ class CustomLoanController extends Controller
         $overallPaidAmount = CustomLoan::sum('total_paid_amount');
         $overallRemainingBalance = CustomLoan::sum('remaining_balance');
 
-        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100, 500]) ? (int) $request->input('per_page') : 500;
         $loans = $query->paginate($perPage)->withQueryString();
 
-        $borrowers = Borrower::where('status', 'Active')->orderBy('full_name')->get();
-        $activeLoans = CustomLoan::with('borrower')->where('status', 'Active')->get();
+        $user = $request->user();
+        $borrowers = Borrower::forUser($user)
+            ->where('status', 'Active')
+            ->with('group')
+            ->withSum(['loans as open_debt' => fn ($q) => $q->where('status', '!=', 'Completed')->where('remaining_balance', '>', 0)], 'remaining_balance')
+            ->orderBy('full_name')
+            ->get();
+        $borrowerGroupMap = $borrowers->mapWithKeys(fn ($b) => [$b->id => $b->group_id]);
+        $borrowerOpenDebtMap = $borrowers
+            ->filter(fn ($b) => (float) ($b->open_debt ?? 0) > 0)
+            ->mapWithKeys(fn ($b) => [$b->id => ['name' => $b->full_name, 'debt' => (float) $b->open_debt]]);
+        $preventMultipleLoans = (bool) CompanySetting::current()->prevent_multiple_active_loans;
+        $groupMembersMap = Borrower::forUser($user)
+            ->whereNotNull('group_id')
+            ->orderBy('full_name')
+            ->get(['id', 'group_id', 'full_name', 'phone_number', 'national_id_nin'])
+            ->groupBy('group_id');
+        $activeLoans = CustomLoan::with(['borrower', 'installments'])
+            ->where('status', 'Active')
+            ->when($user && $user->business_id, fn ($q) => $q->whereHas('borrower', fn ($bq) => $bq->where('business_id', $user->business_id)))
+            ->orderByDesc('id')
+            ->get();
 
         return view('custom_loans.index', compact(
             'loans',
             'borrowers',
+            'borrowerGroupMap',
+            'borrowerOpenDebtMap',
+            'preventMultipleLoans',
+            'groupMembersMap',
             'activeLoans',
             'totalAmount',
             'paidAmount',
@@ -67,17 +91,43 @@ class CustomLoanController extends Controller
 
     public function create(Request $request)
     {
+        $user = $request->user();
         $borrowerId = $request->input('borrower_id');
         $selectedBorrower = $borrowerId ? Borrower::find($borrowerId) : null;
-        $borrowers = Borrower::where('status', 'Active')->orderBy('full_name')->get();
 
-        return view('custom_loans.create', compact('borrowers', 'selectedBorrower'));
+        $borrowers = Borrower::forUser($user)
+            ->where('status', 'Active')
+            ->with('group')
+            ->withSum(['loans as open_debt' => fn ($q) => $q->where('status', '!=', 'Completed')->where('remaining_balance', '>', 0)], 'remaining_balance')
+            ->orderBy('full_name')
+            ->get();
+
+        $borrowerGroupMap = $borrowers->mapWithKeys(fn ($b) => [$b->id => $b->group_id]);
+        $borrowerOpenDebtMap = $borrowers
+            ->filter(fn ($b) => (float) ($b->open_debt ?? 0) > 0)
+            ->mapWithKeys(fn ($b) => [$b->id => ['name' => $b->full_name, 'debt' => (float) $b->open_debt]]);
+        $preventMultipleLoans = (bool) CompanySetting::current()->prevent_multiple_active_loans;
+
+        $groupMembersMap = Borrower::forUser($user)
+            ->whereNotNull('group_id')
+            ->orderBy('full_name')
+            ->get(['id', 'group_id', 'full_name', 'phone_number', 'national_id_nin'])
+            ->groupBy('group_id');
+
+        return view('custom_loans.create', compact(
+            'borrowers',
+            'selectedBorrower',
+            'borrowerGroupMap',
+            'borrowerOpenDebtMap',
+            'preventMultipleLoans',
+            'groupMembersMap'
+        ));
     }
 
     public function store(Request $request)
     {
         // Strip commas from numeric inputs
-        foreach (['principal_amount', 'total_payable_amount', 'interest_amount'] as $field) {
+        foreach (['principal_amount', 'interest_rate', 'total_payable_amount', 'interest_amount', 'application_fee'] as $field) {
             if ($request->filled($field)) {
                 $request->merge([$field => str_replace(',', '', (string) $request->input($field))]);
             }
@@ -118,8 +168,12 @@ class CustomLoanController extends Controller
 
         $validated = $request->validate([
             'borrower_id' => 'required|exists:borrowers,id',
-            'principal_amount' => 'required|numeric|min:1000',
-            'total_payable_amount' => 'required|numeric|min:1000',
+            'principal_amount' => 'required|numeric|min:50000',
+            'interest_rate' => 'nullable|numeric|min:0|max:500',
+            'application_fee' => 'nullable|numeric|min:0',
+            'application_fee_paid' => 'nullable|boolean',
+            'application_fee_payment_method' => 'nullable|string|max:50',
+            'total_payable_amount' => 'required|numeric|min:50000',
             'start_date' => 'required|date',
             'maturity_date' => 'required|date|after_or_equal:start_date',
             'installment_frequency' => 'required|in:Daily,Weekly,Bi-Weekly,Monthly,Lump Sum',
@@ -128,12 +182,82 @@ class CustomLoanController extends Controller
             'send_sms_reminders' => 'nullable|boolean',
             'send_email_reminders' => 'nullable|boolean',
             'purpose_description' => 'nullable|string',
+            'collateral_description' => 'nullable|string|max:2000',
             'contract_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'loan_application_form_pdf' => 'nullable|file|mimes:pdf|max:5120',
+            'guarantor_borrower_id' => 'nullable|exists:borrowers,id',
+            'guarantor_name' => 'nullable|string|max:255',
+            'guarantor_phone' => 'nullable|string|max:30',
+            'guarantor_id_number' => 'nullable|string|max:50',
+            'guarantor_collateral' => 'nullable|string|max:2000',
+            'guarantor_attachment_pdf' => 'nullable|file|mimes:pdf|max:5120',
         ]);
+
+        $borrower = Borrower::with('group')->findOrFail($validated['borrower_id']);
+
+        if (CompanySetting::current()->require_min_group_members_for_loan) {
+            if (!$borrower->group) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'borrower_id' => 'Mkopaji lazima awe kwenye kikundi chenye angalau wanachama 5 ili kupata mkopo.',
+                ]);
+            }
+
+            $minRequired = max(5, (int) $borrower->group->min_members);
+            $memberCount = $borrower->group->borrowers()->count();
+
+            if ($memberCount < $minRequired) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'borrower_id' => "Kikundi '{$borrower->group->name}' kina wanachama {$memberCount} tu. Lazima kikundi kiwe na angalau wanachama {$minRequired} ili mwanachama aweze kupata mkopo.",
+                ]);
+            }
+        }
+
+        if (CompanySetting::current()->prevent_multiple_active_loans) {
+            $openDebt = (float) $borrower->loans()
+                ->where('status', '!=', 'Completed')
+                ->where('remaining_balance', '>', 0)
+                ->sum('remaining_balance');
+
+            if ($openDebt > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'borrower_id' => "Mkopaji {$borrower->full_name} bado anadaiwa deni la kiasi cha TZS " . number_format($openDebt) . ". Atatakiwa kulimaliza (clear) kwanza ili kupata mkopo mpya.",
+                ]);
+            }
+        }
+
+        if (!empty($validated['guarantor_borrower_id'])) {
+            if ((int) $validated['guarantor_borrower_id'] === (int) $borrower->id) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'guarantor_borrower_id' => 'Mkopaji hawezi kujidhamini mwenyewe.',
+                ]);
+            }
+            $guarantorBorrower = Borrower::findOrFail($validated['guarantor_borrower_id']);
+            if ($borrower->group_id && (int) $guarantorBorrower->group_id !== (int) $borrower->group_id) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'guarantor_borrower_id' => 'Mdhamini lazima awe kwenye kikundi kimoja na mkopaji.',
+                ]);
+            }
+        }
 
         if ($request->hasFile('contract_attachment')) {
             $validated['contract_attachment_path'] = $request->file('contract_attachment')->store('loan_contracts', 'public');
         }
+
+        if ($request->hasFile('loan_application_form_pdf')) {
+            $validated['loan_application_form_pdf'] = $request->file('loan_application_form_pdf')->store('loan_applications', 'local');
+        }
+
+        if ($request->hasFile('guarantor_attachment_pdf')) {
+            $validated['guarantor_attachment_pdf'] = $request->file('guarantor_attachment_pdf')->store('loan_guarantors', 'local');
+        }
+
+        $validated['interest_rate'] = $validated['interest_rate'] ?? 20;
+        $validated['application_fee'] = $validated['application_fee'] ?? round((float) $validated['principal_amount'] * 0.05, 2);
+        $validated['application_fee_paid'] = $request->has('application_fee_paid')
+            ? $request->boolean('application_fee_paid')
+            : true;
+        $validated['application_fee_payment_method'] = $validated['application_fee_payment_method'] ?? 'Cash';
+        $validated['application_fee_paid_at'] = $validated['application_fee_paid'] ? now() : null;
 
         $validated['send_sms_reminders'] = $request->boolean('send_sms_reminders');
         $validated['send_email_reminders'] = $request->boolean('send_email_reminders');
@@ -146,8 +270,34 @@ class CustomLoanController extends Controller
 
     public function show(CustomLoan $customLoan)
     {
-        $customLoan->load(['borrower', 'installments.payments', 'payments.user', 'user']);
+        $customLoan->load(['borrower.group', 'guarantorBorrower', 'installments.payments', 'payments.user', 'user']);
         return view('custom_loans.show', ['loan' => $customLoan]);
+    }
+
+    public function downloadGuarantorAttachment(CustomLoan $customLoan)
+    {
+        if (empty($customLoan->guarantor_attachment_pdf) || !\Illuminate\Support\Facades\Storage::disk('local')->exists($customLoan->guarantor_attachment_pdf)) {
+            abort(404, 'Kiambatanisho cha mdhamini hakikupatikana.');
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response(
+            $customLoan->guarantor_attachment_pdf,
+            "loan_guarantor_{$customLoan->loan_code}.pdf",
+            ['Content-Type' => 'application/pdf']
+        );
+    }
+
+    public function downloadApplicationForm(CustomLoan $customLoan)
+    {
+        if (empty($customLoan->loan_application_form_pdf) || !\Illuminate\Support\Facades\Storage::disk('local')->exists($customLoan->loan_application_form_pdf)) {
+            abort(404, 'Fomu ya kuombea mkopo haikupatikana.');
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response(
+            $customLoan->loan_application_form_pdf,
+            "loan_application_{$customLoan->loan_code}.pdf",
+            ['Content-Type' => 'application/pdf']
+        );
     }
 
     public function sendManualReminder(CustomLoan $customLoan)
@@ -204,6 +354,41 @@ class CustomLoanController extends Controller
 
         $pdf = Pdf::loadView('reports.custom_loan_statement_pdf', compact('customLoan', 'company'));
         return $pdf->download('Loan-Statement-' . $customLoan->loan_code . '.pdf');
+    }
+
+    public function downloadSummaryPdf(CustomLoan $customLoan)
+    {
+        $customLoan->load(['borrower.group', 'guarantorBorrower', 'installments', 'payments.user', 'user']);
+        $company = CompanySetting::current();
+        $businessName = Auth::user()?->business?->name ?: ($company->company_name ?: 'AkiliCredit System');
+
+        $pdf = Pdf::loadView('reports.loan_summary_pdf', [
+            'loan' => $customLoan,
+            'company' => $company,
+            'businessName' => $businessName,
+            'isWord' => false,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download("Muhtasari-Mkopo-{$customLoan->loan_code}.pdf");
+    }
+
+    public function downloadSummaryWord(CustomLoan $customLoan)
+    {
+        $customLoan->load(['borrower.group', 'guarantorBorrower', 'installments', 'payments.user', 'user']);
+        $company = CompanySetting::current();
+        $businessName = Auth::user()?->business?->name ?: ($company->company_name ?: 'AkiliCredit System');
+
+        $html = view('reports.loan_summary_pdf', [
+            'loan' => $customLoan,
+            'company' => $company,
+            'businessName' => $businessName,
+            'isWord' => true,
+        ])->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'application/msword; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="Muhtasari-Mkopo-' . $customLoan->loan_code . '.doc"',
+        ]);
     }
 
     public function destroy(CustomLoan $customLoan)

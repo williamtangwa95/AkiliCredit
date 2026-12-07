@@ -47,7 +47,7 @@ class SupplierDebtController extends Controller
         $overallTotalDebt = Debt::sum('total_amount');
         $overallTotalRemain = Debt::sum('remaining_amount');
         $overallTotalPaid = $overallTotalDebt - $overallTotalRemain;
-        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $perPage = in_array((int) $request->input('per_page'), [10, 25, 50, 100, 500]) ? (int) $request->input('per_page') : 500;
         $debts = $query->paginate($perPage)->withQueryString();
         $suppliers = Supplier::orderBy('company')->get();
         $activeSuppliers = Supplier::where('status', 'Active')->orderBy('company')->get();
@@ -83,7 +83,7 @@ class SupplierDebtController extends Controller
 
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
-            'invoice_number' => 'required|string|max:100',
+            'invoice_number' => 'nullable|string|max:100',
             'cargo_transporter' => 'nullable|string|max:255',
             'cargo_receiver' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -100,7 +100,7 @@ class SupplierDebtController extends Controller
 
         $debt = Debt::create([
             'supplier_id' => $validated['supplier_id'],
-            'invoice_number' => $validated['invoice_number'],
+            'invoice_number' => !empty($validated['invoice_number']) ? $validated['invoice_number'] : 'INV-' . date('YmdHis'),
             'cargo_transporter' => $validated['cargo_transporter'] ?? null,
             'cargo_receiver' => $validated['cargo_receiver'] ?? null,
             'description' => $validated['description'] ?? null,
@@ -136,7 +136,7 @@ class SupplierDebtController extends Controller
 
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
-            'invoice_number' => 'required|string|max:100',
+            'invoice_number' => 'nullable|string|max:100',
             'cargo_transporter' => 'nullable|string|max:255',
             'cargo_receiver' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -148,6 +148,10 @@ class SupplierDebtController extends Controller
 
         if ($request->hasFile('attachment')) {
             $validated['attachment_path'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        if (empty($validated['invoice_number'])) {
+            $validated['invoice_number'] = $supplierDebt->invoice_number;
         }
 
         // Recalculate remaining amount based on updated total

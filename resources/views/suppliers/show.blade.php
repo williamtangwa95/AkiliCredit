@@ -1,15 +1,15 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
-@section('title', "Muuzaji: {$supplier->company}")
-@section('header_title', "Wasifu wa Muuzaji: {$supplier->company}")
-@section('header_subtitle', "Ankara zote, historia ya malipo, na salio la madeni ya muuzaji")
+@section('title', "Mdai: {$supplier->company}")
+@section('header_title', "Wasifu wa Mdai: {$supplier->company}")
+@section('header_subtitle', "Ankara zote, historia ya malipo, na salio la madeni ya mdai")
 
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <a href="{{ route('suppliers.index') }}" class="text-xs text-slate-500 hover:text-[rgb(0,102,254)] font-bold flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Rudi kwenye orodha ya wauzaji</span>
+            <span>Rudi kwenye orodha ya wadai</span>
         </a>
         <div class="flex items-center gap-3">
             <a href="{{ route('suppliers.edit', $supplier) }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
@@ -66,7 +66,7 @@
                 <div class="border-b border-slate-100 pb-3">
                     <span class="font-bold uppercase tracking-wider text-slate-400">Maelezo ya Ziada</span>
                 </div>
-                <p class="text-slate-700 leading-relaxed">{{ $supplier->notes ?: 'Hakuna maelezo yaliyowekwa kwa muuzaji huyu.' }}</p>
+                <p class="text-slate-700 leading-relaxed">{{ $supplier->notes ?: 'Hakuna maelezo yaliyowekwa kwa mdai huyu.' }}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-400">
                 Alisajiliwa: {{ $supplier->created_at->format('d M Y') }}
@@ -79,7 +79,7 @@
         <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <i data-lucide="receipt" class="w-5 h-5 text-[rgb(0,102,254)]"></i>
-                <span>Ankara & Madeni ya Muuzaji Huyu</span>
+                <span>Ankara & Madeni ya Mdai Huyu</span>
             </h3>
         </div>
 
@@ -124,7 +124,7 @@
                     @empty
                         <tr>
                             <td colspan="8" class="py-8 text-center text-slate-400 text-xs">
-                                Bado hakuna ankara zilizorekodiwa kwa muuzaji huyu.
+                                Bado hakuna ankara zilizorekodiwa kwa mdai huyu.
                             </td>
                         </tr>
                     @endforelse
